@@ -2,6 +2,7 @@ export type City = {
   id?: number;
   name: string;
   admin1?: string;
+  district?: string; // only to tell apart two places with the same name and region (#83)
   country: string;
   countryCode: string; // ISO 3166-1 alpha-2, uppercase
   lat: number;
@@ -30,6 +31,8 @@ type OpenMeteoResult = {
   country?: string;
   country_code?: string;
   admin1?: string;
+  admin2?: string;
+  feature_code?: string; // GeoNames: PPL… are towns and villages; AIRF, AIRH, PK… are airfields, heliports, peaks
 };
 
 /** City search via Open-Meteo's free geocoding API (no key, CORS-enabled). */
@@ -48,12 +51,22 @@ export async function searchCities(query: string, signal?: AbortSignal): Promise
   if (!res.ok) throw new Error("City search failed");
   const json = (await res.json()) as { results?: OpenMeteoResult[] };
 
-  return (json.results ?? [])
-    .filter((r) => r.country_code)
+  // The same name can come back as a town and its airfield or a peak (Winterthur, Thun,
+  // Zermatt): keep only the town, so it isn't listed twice (#83). Two real places that still
+  // look the same (two villages called Wil in one canton) also show their district.
+  const label = (r: OpenMeteoResult) => `${r.name}|${r.admin1 ?? ""}|${r.country_code}`;
+  const isTown = (r: OpenMeteoResult) => !r.feature_code || r.feature_code.startsWith("PPL");
+  const all = (json.results ?? []).filter((r) => r.country_code);
+  const towns = new Set(all.filter(isTown).map(label));
+  const kept = all.filter((r) => isTown(r) || !towns.has(label(r)));
+  const clash = (r: OpenMeteoResult) => kept.filter((k) => label(k) === label(r)).length > 1;
+
+  return kept
     .map((r) => ({
       id: r.id,
       name: r.name,
       admin1: r.admin1,
+      ...(clash(r) && r.admin2 ? { district: r.admin2 } : {}),
       country: r.country ?? r.country_code!,
       countryCode: r.country_code!.toUpperCase(),
       lat: r.latitude,

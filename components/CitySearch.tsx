@@ -152,7 +152,7 @@ export function CitySearch({
               <span className="min-w-0">
                 <span className="block truncate font-medium">{c.name}</span>
                 <span className="block truncate text-xs text-ink-soft">
-                  {[c.admin1, c.country].filter(Boolean).join(", ")}
+                  {[c.district, c.admin1, c.country].filter(Boolean).join(", ")}
                 </span>
               </span>
             </li>

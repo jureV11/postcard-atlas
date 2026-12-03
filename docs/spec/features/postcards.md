@@ -77,6 +77,15 @@ Each postcard page shows the country outline with the town marked, the flip-over
 the nicheness breakdown, reactions and comments. The message and note show links,
 `**bold**` and `*italic*`; short previews (the wall, the map panel, the inbox) drop the stars.
 
-When both photos are available, click, tap, or use Enter or Space to turn the card
-over. The other photo appears immediately when reduced motion is enabled. A single
-photo is shown without a flip control.
+Click, tap, or use Enter or Space on the card to see it **up close** (#84): full screen,
+like the meetup photo viewer, tap a spot to zoom in there, drag (or move the mouse) to
+look around, tap again to zoom out; Esc, ✕ or a tap beside the card closes it. When both
+photos are available, a separate **↻ Turn over** button (under the card, and in the full
+screen view) turns it over; the full screen view opens on whichever side is showing. The
+other photo appears immediately when reduced motion is enabled. A single photo is shown
+without a Turn over button.
+
+Picking a town (`components/CitySearch.tsx`, Open-Meteo geocoding) lists each place once
+(#83): when a town comes back together with its airfield, heliport or a peak of the same
+name and region (Winterthur, Thun, Zermatt), only the town is kept. Two real places that
+still look the same (two villages called Wil in one canton) also show their district.

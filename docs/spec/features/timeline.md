@@ -30,6 +30,15 @@ Code in `components/Timeline.tsx`, `TimelineMap.tsx`, `TripMap.tsx`, `MeetupStat
 - To scale: months and years marked, scrolls sideways (wheel, ← →), full screen width.
 - Meetups close in time sit side by side with bent stalks; they only stack as a last
   resort. Faint travel doodles fill long empty stretches.
+- Bent stalks never cross or run on top of each other (#77): each one in a row bends a
+  little nearer the line than the one before, spread over a band past the year stamps, and
+  the year stamps sit on top of any stalk that does pass them.
+- Each meetup shows its main photo in a 4:3 frame, cropped around its focus point.
+  **Photos in their own shape** (#81) is a switch above the line that each person turns on
+  or off for themselves (remembered on that device, nothing stored): with it on, each frame
+  follows its photo, so a tall photo gets a taller card and a wide one a shorter card, but
+  never more than **20%** taller or shorter than 4:3, so the line doesn't look odd. What
+  still doesn't fit is cropped around the focus point as usual.
 - On phones it's newest first, and Timeline is in the tab bar.
 - Search. Meetups can be linked to postcards about them (arrived public cards only).
 - **Who was there** (#66): everyone who has been at a meetup, as avatar chips (most
@@ -38,7 +47,8 @@ Code in `components/Timeline.tsx`, `TimelineMap.tsx`, `TripMap.tsx`, `MeetupStat
   more picked, a switch chooses **Anyone else too** or **Just them** (nobody else there).
   "Show everyone" clears it. Hidden when only two people have ever met up. The stats
   underneath stay the whole group's.
-- **Write-ups to do** (#67): above the line, the past meetups (started by today) you were
+- **Write-ups to do** (#67): under the line, above the map (#82: the line is what you see
+  first, without scrolling), the past meetups (started by today) you were
   tagged in and haven't written about yet, newest first, each linking to its write-ups.
   Only you see your own list (it's worked out from your write-ups, nothing is stored) and
   one leaves it as soon as you save a write-up. Meetups still to come never show. The Atlas

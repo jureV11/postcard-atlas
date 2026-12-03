@@ -6,13 +6,13 @@ import { FlatMap } from "@/components/atlas/FlatMap";
 import { deriveAtlas, type MapCard, type Selection } from "@/lib/atlas";
 import type { MemberWithAvatar } from "@/lib/types";
 
-/** One member's map: the cities and countries they've sent postcards from. */
+/** One member's map: where the cards they sent were posted from, or where the cards they received came from (#78). */
 export function ProfileMap({
   cards,
   member,
   members,
 }: {
-  cards: MapCard[]; // cards this member sent
+  cards: MapCard[]; // cards this member sent, or received
   member: MemberWithAvatar;
   members: MemberWithAvatar[];
 }) {
