@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AtlasPanel } from "@/components/atlas/AtlasPanel";
 import { FlatMap } from "@/components/atlas/FlatMap";
 import { deriveAtlas, type MapCard, type Selection } from "@/lib/atlas";
@@ -20,20 +20,39 @@ export function ProfileMap({
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const atlas = useMemo(() => deriveAtlas(cards, [member], null), [cards, member]);
 
+  // A profile has two of these, far down the page, and each draws the whole world: only
+  // draw one once it's nearly on screen, so the page opens quickly. It stays once drawn.
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && setNear(true), {
+      rootMargin: "400px 0px",
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+
   return (
-    <div className="relative aspect-[4/3] max-h-[60vh] w-full overflow-hidden rounded-2xl border border-ink/10 bg-[#f3ede1] sm:aspect-[2/1]">
-      <FlatMap
-        cards={atlas.located}
-        cities={atlas.cities}
-        sentFrom={atlas.sentFrom}
-        homes={atlas.homes}
-        members={[member]}
-        membersById={membersById}
-        filterId={null}
-        selection={selection}
-        onSelect={setSelection}
-        showArcs={false}
-      />
+    <div
+      ref={box}
+      className="relative aspect-[4/3] max-h-[60vh] w-full overflow-hidden rounded-2xl border border-ink/10 bg-[#f3ede1] sm:aspect-[2/1]"
+    >
+      {near && (
+        <FlatMap
+          cards={atlas.located}
+          cities={atlas.cities}
+          sentFrom={atlas.sentFrom}
+          homes={atlas.homes}
+          members={[member]}
+          membersById={membersById}
+          filterId={null}
+          selection={selection}
+          onSelect={setSelection}
+          showArcs={false}
+        />
+      )}
       {selection && (
         <AtlasPanel
           selection={selection}

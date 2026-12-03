@@ -5,6 +5,7 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-03 | Profile maps are drawn only when they're nearly on screen | The second map (#78) made profiles noticeably slower to open; each map draws every country |
 | 2026-12-03 | Tapping a postcard opens it up close with zoom; turning it over is its own button (#84) | Reading the back of a card needs zoom on a phone, and one tap can't do both |
 | 2026-12-03 | City search keeps the town and drops a same-named airfield or peak (#83) | They showed as two identical rows; nobody sends a postcard from an airfield |
 | 2026-12-03 | Timeline photos in their own shape is a per-person switch, and a frame changes by at most 20% (#81) | Talked over in the group: some want tall photos tall, but frames that differ more than that look goofy. Per device, so no database change |

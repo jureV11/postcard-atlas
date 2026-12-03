@@ -48,6 +48,7 @@ Passport-style stats, separate Sent and Received boxes (lost cards noted under S
 passport with a stamp for every country they've **sent** a card from once it arrived (#79),
 achievements (foldable, newest first), cards owed with that person, and two maps: where
 they've sent cards from, and where the cards they received came from (#78; a card's origin
-only shows there once it's revealed, as everywhere). Tapping the avatar replays a flag
+only shows there once it's revealed, as everywhere). Each map is only drawn once it's
+nearly on screen, so the profile opens quickly. Tapping the avatar replays a flag
 burst in their home country's flag (a special flag for names listed in the server setting
 `PRIDE_FLAG_NAMES`).
