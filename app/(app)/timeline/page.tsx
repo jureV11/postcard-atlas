@@ -54,8 +54,8 @@ export default async function TimelinePage() {
         </div>
       ) : (
         <>
-          <WriteUpsToDo todo={todo} className="max-w-xl" />
-          <Timeline entries={entries} today={today} />
+          {/* The line comes first, so it's what you see without scrolling (#82) */}
+          <Timeline entries={entries} today={today} afterLine={todo.length > 0 && <WriteUpsToDo todo={todo} className="max-w-xl" />} />
           <MeetupStats stats={meetupStats(meetups, members, today)} avatars={membersById} />
         </>
       )}

@@ -5,6 +5,11 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-03 | Tapping a postcard opens it up close with zoom; turning it over is its own button (#84) | Reading the back of a card needs zoom on a phone, and one tap can't do both |
+| 2026-12-03 | City search keeps the town and drops a same-named airfield or peak (#83) | They showed as two identical rows; nobody sends a postcard from an airfield |
+| 2026-12-03 | Timeline photos in their own shape is a per-person switch, and a frame changes by at most 20% (#81) | Talked over in the group: some want tall photos tall, but frames that differ more than that look goofy. Per device, so no database change |
+| 2026-12-03 | "Write-ups to do" moved under the timeline, above the map (#82) | The line is the point of the page and should be visible without scrolling |
+| 2026-12-03 | More room between the timeline and its nearest cards (60 px, was 44) (#77) | Bent stalks need a band of their own past the year stamps, or they run through the years and on top of each other |
 | 2026-11-27 | Animate postcard photo flips with horizontal scaling | Both sides can be shown without depending on the browser's 3D back-face rendering |
 | 2026-11-24 | Videos on meetups only, up to 500 MB, converted on the server to H.264 MP4 (max 1080p) with the original deleted (#55) | iPhone HEVC doesn't play on most Android phones or Windows; converting keeps every video playable and Alex's disk small. Postcards stay front-and-back photos |
 | 2026-11-24 | Videos upload in 8 MB pieces that are retried on their own | Cloudflare refuses over 100 MB per request, and phones on mobile data drop connections |

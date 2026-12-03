@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Flag } from "@/components/Flag";
 import { TimelineMap } from "@/components/TimelineMap";
@@ -38,7 +38,8 @@ const MONTH_PX = 72; // every month is the same width, so the line is to scale
 const EDGE = 130; // room before the first month and after the last, for a card on the edge
 const CARD_W = 208;
 const LANE = 290; // a card plus a gap, if cards ever have to stack outward (more once a long title is measured)
-const GAP = 44; // line to the nearest card
+const GAP = 60; // line to the nearest card: room for the year stamps, then for bent stalks above them (#77)
+const BEND_ROOM = 14; // the band where stalks bend, just short of their card
 const MAX_SHIFT = CARD_W * 2; // how far a card may slide sideways from its date before it stacks outward instead
 const SPACING = 16; // between cards side by side
 
@@ -46,11 +47,26 @@ const SPACING = 16; // between cards side by side
  * Meetups on a line from past to future. From `sm` up it's to scale (a month is
  * always the same width) and scrolls sideways, photos sticking out above and
  * below at their month. On phones it's a list down a vertical line, newest first.
- * Then a map of everywhere we met up.
+ * Then `afterLine` (the write-ups still to do), then a map of everywhere we met up.
  */
-export function Timeline({ entries: all, today }: { entries: TimelineEntry[]; today: string }) {
+export function Timeline({
+  entries: all,
+  today,
+  afterLine,
+}: {
+  entries: TimelineEntry[];
+  today: string;
+  afterLine?: React.ReactNode;
+}) {
   const [picked, setPicked] = useState<string[]>([]);
   const [justThem, setJustThem] = useState(false);
+  const [shaped, setShaped] = useState(false);
+  useEffect(() => setShaped(localStorage.getItem(SHAPED_KEY) === "1"), []);
+  const changeShaped = (on: boolean) => {
+    setShaped(on);
+    localStorage.setItem(SHAPED_KEY, on ? "1" : "0");
+  };
+  const shapeSwitch = <ShapeSwitch on={shaped} onChange={changeShaped} />;
   // Only the meetups the picked people were all at (#66); "just them" also leaves out any with anyone else
   const entries = useMemo(
     () =>
@@ -64,7 +80,7 @@ export function Timeline({ entries: all, today }: { entries: TimelineEntry[]; to
   );
 
   return (
-    <>
+    <ShapedPhotos.Provider value={shaped}>
       {all.length > 1 && (
         <div className="mb-4 space-y-3">
           <PeopleFilter entries={all} picked={picked} onPick={setPicked} justThem={justThem} onJustThem={setJustThem} count={entries.length} />
@@ -72,17 +88,22 @@ export function Timeline({ entries: all, today }: { entries: TimelineEntry[]; to
         </div>
       )}
       {entries.length === 0 ? (
-        <p className="card text-center text-ink-soft">
-          {justThem && picked.length > 1 ? "No meetups with just them yet." : "They haven't all been at one meetup yet."}
-        </p>
+        <>
+          <p className="card text-center text-ink-soft">
+            {justThem && picked.length > 1 ? "No meetups with just them yet." : "They haven't all been at one meetup yet."}
+          </p>
+          {afterLine && <div className="mt-6">{afterLine}</div>}
+        </>
       ) : (
         <>
           <div className="sm:hidden">
+            <div className="mb-2">{shapeSwitch}</div>
             <VerticalTimeline entries={entries} today={today} />
           </div>
           <div className="hidden sm:block">
-            <ScaledTimeline entries={entries} today={today} />
+            <ScaledTimeline entries={entries} today={today} tools={shapeSwitch} />
           </div>
+          {afterLine && <div className="mt-6">{afterLine}</div>}
           <TimelineMap
             places={entries.flatMap((e) =>
               e.places.map((p, step) => ({ id: e.id, title: e.title, dates: e.dates, city: p.name, lat: p.lat, lng: p.lng, step })),
@@ -90,7 +111,7 @@ export function Timeline({ entries: all, today }: { entries: TimelineEntry[]; to
           />
         </>
       )}
-    </>
+    </ShapedPhotos.Provider>
   );
 }
 
@@ -242,7 +263,7 @@ function TimelineSearch({ entries }: { entries: TimelineEntry[] }) {
 
 const yearOf = (date: string) => Number(date.slice(0, 4));
 
-function ScaledTimeline({ entries, today }: { entries: TimelineEntry[]; today: string }) {
+function ScaledTimeline({ entries, today, tools }: { entries: TimelineEntry[]; today: string; tools: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const cards = useRef<HTMLDivElement>(null);
   const [lane, setLane] = useState(LANE);
@@ -281,6 +302,15 @@ function ScaledTimeline({ entries, today }: { entries: TimelineEntry[]; today: s
       chain[side][lane] = link;
       return { entry, cx, left, side, lane, link };
     }
+  });
+  // How many cards slid along in each run, so a run's bends can share out the room
+  const runs: number[][] = [];
+  const current: Record<string, number[]> = {};
+  placed.forEach((p, i) => {
+    const key = `${p.side}${p.lane}`;
+    if (p.link === 0) current[key] = []; // the first card in a lane never slides, so a run always has a start
+    else current[key].push(i);
+    runs[i] = current[key];
   });
   const upLanes = Math.max(1, ends.up.length);
   const downLanes = Math.max(1, ends.down.length);
@@ -332,7 +362,8 @@ function ScaledTimeline({ entries, today }: { entries: TimelineEntry[]; today: s
 
   return (
     <div>
-      <div className="mb-2 flex justify-end gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-end gap-2">
+        <div className="mr-auto">{tools}</div>
         <button type="button" className="btn-ghost min-h-9 px-3" onClick={() => scrollBy(-1)}>
           ← Earlier
         </button>
@@ -355,8 +386,8 @@ function ScaledTimeline({ entries, today }: { entries: TimelineEntry[]; today: s
                 <span className={`absolute left-0 w-px -translate-y-1/2 ${month === 0 ? "h-5 bg-ink/40" : "h-2 bg-ink/25"}`} />
                 <span className="absolute top-2.5 left-1.5 font-mono text-[10px] text-ink-soft">{MONTHS[month]}</span>
                 {month === 0 && (
-                  // A year stamped onto the line
-                  <span className="absolute -top-8 -translate-x-1/2 rounded-full border-[1.5px] border-ink/25 bg-paper px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
+                  // A year stamped onto the line, over any stalk that passes it
+                  <span className="absolute z-[5] -top-8 -translate-x-1/2 rounded-full border-[1.5px] border-ink/25 bg-paper px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
                     {firstYear + i / 12}
                   </span>
                 )}
@@ -375,11 +406,15 @@ function ScaledTimeline({ entries, today }: { entries: TimelineEntry[]; today: s
 
           {/* Stalks from the line to each card, bent if the card slid along */}
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={width} height={height}>
-            {placed.map(({ entry, cx, left, side, lane: row, link }) => {
+            {placed.map(({ entry, cx, left, side, lane: row, link }, i) => {
               const dir = side === "up" ? -1 : 1;
               const reach = GAP + row * lane;
               const mid = left + CARD_W / 2;
-              const bend = axis + dir * Math.max(8, reach - 12 - 9 * (link - 1)); // later ones bend nearer the line, so they never cross
+              // Later ones bend nearer the line, so they never cross, and the run is spread
+              // over the band so no two run along on top of each other
+              const slid = runs[i].length;
+              const step = slid > 1 ? Math.min(9, Math.max(3, BEND_ROOM / (slid - 1))) : 0;
+              const bend = axis + dir * Math.max(8, reach - 10 - step * (link - 1));
               const end = axis + dir * (reach + 6);
               const d = link ? `M${cx} ${axis}V${bend}H${mid}V${end}` : `M${cx} ${axis}V${end}`;
               return <path key={entry.id} d={d} fill="none" stroke="rgb(42 38 34 / 0.25)" strokeWidth={1} />;
@@ -493,16 +528,13 @@ function Snapshot({ entry: e, future }: { entry: TimelineEntry; future: boolean 
         future ? "opacity-80" : ""
       }`}
     >
-      <div className="aspect-[4/3] overflow-hidden rounded-[2px] bg-paper-deep">
-        {e.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={e.photoUrl} alt="" className="size-full object-cover" style={{ objectPosition: e.photoFocus }} loading="lazy" />
-        ) : (
-          <div className="flex size-full items-center justify-center text-3xl text-ink-soft/50" aria-hidden="true">
-            ✶
-          </div>
-        )}
-      </div>
+      {e.photoUrl ? (
+        <SnapshotPhoto url={e.photoUrl} focus={e.photoFocus} />
+      ) : (
+        <div className="flex aspect-[4/3] items-center justify-center rounded-[2px] bg-paper-deep text-3xl text-ink-soft/50" aria-hidden="true">
+          ✶
+        </div>
+      )}
       <div className="px-1 pt-2.5">
         <p className="text-[11px] font-medium tracking-wide text-ink-soft uppercase">
           {future ? "Coming up · " : ""}
@@ -531,6 +563,54 @@ function Snapshot({ entry: e, future }: { entry: TimelineEntry; future: boolean 
         )}
       </div>
     </Link>
+  );
+}
+
+/** Whether this person has "Photos in their own shape" on (#81), remembered on the device. */
+const SHAPED_KEY = "timeline-shaped-photos";
+const ShapedPhotos = createContext(false);
+const FRAME = 3 / 4; // the usual frame: height over width
+const MAX_CHANGE = 0.2; // with the switch on, a frame is at most 20% taller or shorter, or it looks odd
+
+/**
+ * The main photo, cropped around its focus point. Usually in a 4:3 frame; with "Photos in
+ * their own shape" on, the frame follows the photo (a tall one gets taller, a wide one
+ * shorter), but never by more than 20%, and the rest is cropped as before.
+ */
+function SnapshotPhoto({ url, focus }: { url: string; focus: string }) {
+  const shaped = useContext(ShapedPhotos);
+  const img = useRef<HTMLImageElement>(null);
+  const [ratio, setRatio] = useState(FRAME); // the photo's own height over width
+  const measure = () => {
+    const i = img.current;
+    if (i?.naturalWidth) setRatio(i.naturalHeight / i.naturalWidth);
+  };
+  useEffect(measure, [url]); // already loaded (from the cache) before React was listening
+  const frame = shaped ? Math.min(FRAME * (1 + MAX_CHANGE), Math.max(FRAME * (1 - MAX_CHANGE), ratio)) : FRAME;
+
+  return (
+    <div className="overflow-hidden rounded-[2px] bg-paper-deep" style={{ aspectRatio: `1 / ${frame}` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={img}
+        src={url}
+        alt=""
+        className="size-full object-cover"
+        style={{ objectPosition: focus }}
+        loading="lazy"
+        onLoad={measure}
+      />
+    </div>
+  );
+}
+
+/** The switch for it, in the timeline's toolbar. */
+function ShapeSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-ink-soft select-none">
+      <input type="checkbox" className="size-4 accent-ink" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      Photos in their own shape
+    </label>
   );
 }
 

@@ -53,6 +53,7 @@ export default async function MemberPage({
     back_url: c.back_path ? (urls.get(c.back_path) ?? null) : null,
   });
   const sentCards = stats.sent.map(withUrls);
+  const receivedCards = stats.received.map(withUrls);
   const firstName = person.display_name.split(" ")[0];
   // Lost cards go public like arrived ones; until then (trip still travelling) only the sender sees them
   const lost = stats.lost.filter((c) => isMe || c.is_public).length;
@@ -155,7 +156,9 @@ export default async function MemberPage({
       <section className="space-y-3">
         <div>
           <h2 className="font-display text-xl font-semibold">{isMe ? "Your passport" : `${firstName}'s passport`}</h2>
-          <p className="text-sm text-ink-soft">A stamp for every country a postcard has arrived from.</p>
+          <p className="text-sm text-ink-soft">
+            A stamp for every country {isMe ? "you've" : `${firstName} has`} sent a postcard from (once it's arrived).
+          </p>
         </div>
         <Passport cards={stats.arrived} filterId={person.id} />
       </section>
@@ -168,10 +171,18 @@ export default async function MemberPage({
         <ProfileMap cards={sentCards} member={person} members={members} />
       </section>
 
+      {/* Where their cards came from (#78). A card's origin only shows once it's revealed (the database hides it before) */}
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold">
+          {isMe ? "Where your cards came from" : `Where ${firstName}'s cards came from`}
+        </h2>
+        <ProfileMap cards={receivedCards} member={person} members={members} />
+      </section>
+
       <CardGrid title="Sent" cards={sentCards} membersById={membersById} empty="Nothing sent yet." />
       <CardGrid
         title="Received"
-        cards={stats.received.map(withUrls)}
+        cards={receivedCards}
         membersById={membersById}
         empty="Nothing received yet."
       />

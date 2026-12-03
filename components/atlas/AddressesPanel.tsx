@@ -221,7 +221,15 @@ function MemberAddresses({
                     {busy === `ret-${a.id}` ? "Retiring…" : "Retire"}
                   </button>
                 )}
-                {isMe && used(a) && <span className="text-ink-soft">· postcards sent here</span>}
+                {/* Only on your own addresses that cards went to, so say why it matters (#80) */}
+                {isMe && used(a) && (
+                  <span
+                    className="text-ink-soft"
+                    title="Postcards were sent to this address, so it stays for them: it can be retired but not deleted, and only corrected nearby."
+                  >
+                    · has had postcards, so it can&apos;t be deleted
+                  </span>
+                )}
               </div>
             </li>
           ),
