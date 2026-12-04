@@ -10,8 +10,10 @@ import { requireMember } from "@/lib/session";
 // Full width (not in the narrow column), so the line runs edge to edge.
 export default async function TimelinePage() {
   const { supabase, member } = await requireMember();
-  const [meetups, { members, membersById }] = await Promise.all([loadMeetups(supabase), loadGroupData(supabase, member)]);
+  const [meetups, { postcards, members, membersById }] = await Promise.all([loadMeetups(supabase), loadGroupData(supabase, member)]);
 
+  // Only delivered, public cards count, so the badge never hints at a surprise (#95)
+  const shown = new Set(postcards.filter((c) => c.status === "received" && c.is_public).map((c) => c.id));
   const entries: TimelineEntry[] = meetups.map((m) => {
     const photo = mainPhoto(m.photos);
     return {
@@ -24,6 +26,7 @@ export default async function TimelinePage() {
       photoUrl: photo?.url ?? null,
       photoFocus: photo ? photoFocus(photo) : "50% 50%",
       members: m.memberIds.flatMap((id) => membersById.get(id) ?? []),
+      postcards: m.postcardIds.filter((id) => shown.has(id)).length,
     };
   });
   const today = new Date().toISOString().slice(0, 10);

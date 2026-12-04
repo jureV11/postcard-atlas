@@ -17,6 +17,7 @@ export type TimelineEntry = {
   photoUrl: string | null;
   photoFocus: string; // which part of the main photo to keep in view (CSS object-position)
   members: MemberWithAvatar[];
+  postcards: number; // linked postcards about it that have arrived and are public (#95)
 };
 
 /** Its flags side by side (a trip can show several, #65). */
@@ -549,17 +550,32 @@ function Snapshot({ entry: e, future }: { entry: TimelineEntry; future: boolean 
             <span className="min-w-0 break-words">{placesLabel(e.places)}</span>
           </p>
         )}
-        {e.members.length > 0 && (
-          <span className="mt-2 flex -space-x-1.5">
-            {e.members.slice(0, 7).map((m) => (
-              <Avatar key={m.id} name={m.display_name} color={m.color} url={m.avatar_url} size={24} />
-            ))}
-            {e.members.length > 7 && (
-              <span className="flex size-6 items-center justify-center rounded-full bg-paper-deep text-[10px] font-semibold ring-2 ring-[#fffdf8]">
-                +{e.members.length - 7}
+        {/* Who was there, and a postcard stamp when cards were sent about it (the meetup page links to them) */}
+        {(e.members.length > 0 || e.postcards > 0) && (
+          <div className="mt-2 flex items-center gap-2">
+            {e.members.length > 0 && (
+              <span className="flex -space-x-1.5">
+                {e.members.slice(0, 7).map((m) => (
+                  <Avatar key={m.id} name={m.display_name} color={m.color} url={m.avatar_url} size={24} />
+                ))}
+                {e.members.length > 7 && (
+                  <span className="flex size-6 items-center justify-center rounded-full bg-paper-deep text-[10px] font-semibold ring-2 ring-[#fffdf8]">
+                    +{e.members.length - 7}
+                  </span>
+                )}
               </span>
             )}
-          </span>
+            {e.postcards > 0 && (
+              <span
+                className="ml-auto shrink-0 rounded-[3px] border border-dashed border-stamp/60 px-1.5 py-0.5 text-xs font-medium text-stamp"
+                title={e.postcards === 1 ? "A postcard about it" : `${e.postcards} postcards about it`}
+              >
+                <span aria-hidden="true">✉</span>
+                {e.postcards > 1 && <span className="ml-1 tabular-nums">{e.postcards}</span>}
+                <span className="sr-only">{e.postcards === 1 ? "A postcard about it" : `${e.postcards} postcards about it`}</span>
+              </span>
+            )}
+          </div>
         )}
       </div>
     </Link>
