@@ -13,6 +13,7 @@ import { meetupDates } from "@/lib/meetups";
 import { withFormerLabel } from "@/lib/members";
 import { nicheScores } from "@/lib/niche";
 import { loadPostcardChat } from "@/lib/postcardChat";
+import { loadBoard, loadMyRatings, loadTwins, scoreOf } from "@/lib/ratings";
 import { visibleTo } from "@/lib/postcards";
 import { requireMember } from "@/lib/session";
 import { signAvatarUrls, signPaths } from "@/lib/storage";
@@ -20,6 +21,8 @@ import { destinationOf, isLocated, type Member, type Postcard } from "@/lib/type
 import { LostButton } from "./LostButton";
 import { PhotosEditor } from "./PhotosEditor";
 import { PostcardChat } from "./PostcardChat";
+import { PostcardRating } from "./PostcardRating";
+import { TwinPicker } from "./TwinPicker";
 
 export default async function PostcardPage({
   params,
@@ -83,6 +86,28 @@ export default async function PostcardPage({
   const { data: groupRows } = canChat ? await supabase.from("members").select("*").eq("group_id", member.group_id) : { data: null };
   const everyone = (await signAvatarUrls(supabase, (groupRows ?? []) as Member[])).map(withFormerLabel);
   const me = everyone.find((m) => m.id === member.id) ?? null;
+  // The card mountain: others rate it once it's arrived and been revealed; its sender sees how it did.
+  // A copy of another card from the same sender (a twin) is rated through that original.
+  const showRating = arrived && card.is_public;
+  const [board, twins] = showRating ? await Promise.all([loadBoard(supabase), loadTwins(supabase)]) : [null, new Map<string, string>()];
+  const originalId = twins.get(card.id) ?? null;
+  const { data: originalRow } = originalId
+    ? await supabase.from("postcard_feed").select("*").eq("id", originalId).maybeSingle()
+    : { data: null };
+  const original = (originalRow as Postcard | null) ?? null;
+  const rated = original ?? card;
+  const myRatings = showRating ? await loadMyRatings(supabase, rated.id) : [];
+  const progress = board?.get(rated.id);
+  const cardLabel = (c: Postcard) =>
+    `the one to ${everyone.find((m) => m.id === c.recipient_id)?.display_name ?? "someone"} (${c.from_city}, ${formatDate(c.sent_on)})`;
+  // The sender can mark this card as a copy of another of theirs, unless other cards are copies of this one
+  const { data: mineRows } =
+    showRating && isSender && ![...twins.values()].includes(card.id)
+      ? await supabase.from("postcard_feed").select("*").eq("sender_id", member.id).eq("status", "received").neq("id", card.id)
+      : { data: null };
+  const twinChoices = ((mineRows ?? []) as Postcard[])
+    .filter((c) => c.is_public && !twins.has(c.id))
+    .map((c) => ({ id: c.id, label: cardLabel(c) }));
   const chatHeads = card.is_public
     ? null
     : lost
@@ -251,6 +276,23 @@ export default async function PostcardPage({
           <span className="shrink-0 text-sm font-medium text-ink-soft">On the timeline →</span>
         </Link>
       ))}
+
+      {showRating && (
+        <PostcardRating
+          cardId={rated.id}
+          handDelivered={!!rated.hand_delivered}
+          mine={myRatings[0] ?? null}
+          rated={progress?.rated ?? 0}
+          needed={progress?.needed ?? 0}
+          score={scoreOf(progress, rated)}
+          isSender={isSender}
+          original={original ? { id: original.id, label: cardLabel(original) } : null}
+        />
+      )}
+
+      {showRating && isSender && (twinChoices.length > 0 || originalId) && (
+        <TwinPicker cardId={card.id} value={originalId} choices={twinChoices} />
+      )}
 
       {chat && me && (
         <PostcardChat

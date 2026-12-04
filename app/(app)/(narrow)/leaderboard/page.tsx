@@ -52,9 +52,14 @@ export default async function LeaderboardPage() {
           <h1 className="font-display text-3xl font-semibold tracking-tight">Leaderboard</h1>
           <p className="mt-1 text-ink-soft">Three ways to win. Cards only count once they&apos;ve arrived.</p>
         </div>
-        <Link href="/review" className="btn-ghost shrink-0 px-4">
-          <span aria-hidden="true">✨</span> {defaultReviewYear()} in review
-        </Link>
+        <span className="flex shrink-0 flex-wrap gap-2">
+          <Link href="/leaderboard/mountain" className="btn-ghost px-4">
+            <span aria-hidden="true">⛰</span> Card mountain
+          </Link>
+          <Link href="/review" className="btn-ghost px-4">
+            <span aria-hidden="true">✨</span> {defaultReviewYear()} in review
+          </Link>
+        </span>
       </div>
 
       <GroupPassport passport={passport} membersById={membersById} />
