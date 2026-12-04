@@ -2,10 +2,24 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { Flag } from "@/components/Flag";
 import { loadGroupData } from "@/lib/postcards";
-import { MAX_SCORE, buildMountain, canRate, formatScore, loadBoard, loadMyRatings, loadTwins, type MountainEntry } from "@/lib/ratings";
+import {
+  MAX_SCORE,
+  buildMountain,
+  canRate,
+  duelWinner,
+  formatScore,
+  loadBoard,
+  loadDuels,
+  loadMyDuelVotes,
+  loadMyRatings,
+  loadTwins,
+  pairKey,
+  type MountainEntry,
+} from "@/lib/ratings";
 import { requireMember } from "@/lib/session";
 import { signPaths } from "@/lib/storage";
 import type { MemberWithAvatar, Postcard } from "@/lib/types";
+import { DuelVote } from "./DuelVote";
 
 const SUMMIT_ROWS = [1, 2, 3]; // cards per row from the top: the best six make the mountain
 
@@ -15,18 +29,28 @@ export default async function MountainPage({ searchParams }: { searchParams: Pro
   const { postcards, membersById } = await loadGroupData(supabase, me);
   // A card's score only comes back from the database once everyone who can rate
   // it has, so nobody can tell who gave what
-  const [board, mine, twins] = await Promise.all([loadBoard(supabase), loadMyRatings(supabase), loadTwins(supabase)]);
+  const [board, mine, twins, duels, myVotes] = await Promise.all([
+    loadBoard(supabase),
+    loadMyRatings(supabase),
+    loadTwins(supabase),
+    loadDuels(supabase),
+    loadMyDuelVotes(supabase),
+  ]);
 
-  const all = buildMountain(postcards, board, twins);
+  // Cards with the same score go to a tie-break vote; the winner goes above
+  const { entries: all, ties: allTies } = buildMountain(postcards, board, twins, duels);
   const years = [...new Set(all.map((e) => e.card.sent_on.slice(0, 4)))].sort().reverse();
   const year = yearParam && years.includes(yearParam) ? yearParam : null;
   const entries = year ? all.filter((e) => e.card.sent_on.startsWith(year)) : all;
+  const onMountain = new Set(entries.map((e) => e.card.id));
+  // Votes still going (a finished one has a winner, unless it came out level)
+  const ties = allTies.filter((t) => onMountain.has(t.a.card.id) && onMountain.has(t.b.card.id) && !duelWinner(t.duel));
+  const everyone = [...membersById.values()].filter((m) => !m.left_at).length;
 
   const ratedByMe = new Set(mine.map((r) => r.postcard_id));
   const inYear = (c: Postcard) => !year || c.sent_on.startsWith(year);
   const toRate = postcards.filter((c) => canRate(c, me.id, twins) && !ratedByMe.has(c.id) && inYear(c));
   // Rated by you (or yours), still waiting on the others
-  const onMountain = new Set(entries.map((e) => e.card.id));
   const waiting = postcards.filter((c) => {
     const row = board.get(c.id);
     return row && !onMountain.has(c.id) && inYear(c) && (ratedByMe.has(c.id) || c.sender_id === me.id);
@@ -69,6 +93,37 @@ export default async function MountainPage({ searchParams }: { searchParams: Pro
             <YearChip key={y} href={`/leaderboard/mountain?year=${y}`} label={y} active={year === y} />
           ))}
         </nav>
+      )}
+
+      {ties.length > 0 && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-display text-xl font-semibold">Tie-break ({ties.length})</h2>
+            <p className="text-sm text-ink-soft">
+              Same score, so everyone picks the better one. Nobody sees the votes; the winner just goes above.
+            </p>
+          </div>
+          {ties.map(({ a, b, duel }) => {
+            const side = (e: MountainEntry) => ({
+              id: e.card.id,
+              city: e.card.from_city ?? "Somewhere",
+              sender: membersById.get(e.card.sender_id ?? "")?.display_name ?? "someone",
+              url: front(e.card),
+            });
+            const key = pairKey(a.card.id, b.card.id);
+            return (
+              <DuelVote
+                key={key}
+                a={side(a)}
+                b={side(b)}
+                score={formatScore(a.score.score)}
+                mine={myVotes.get(key) ?? null}
+                voted={duel?.voted ?? 0}
+                needed={duel?.needed ?? everyone}
+              />
+            );
+          })}
+        </section>
       )}
 
       {rows.length ? (
@@ -184,7 +239,8 @@ export default async function MountainPage({ searchParams }: { searchParams: Pro
       )}
 
       <p className="text-xs text-ink-soft">
-        A card&apos;s score is the average of everyone&apos;s ratings on looks, originality and the stamp, out of {MAX_SCORE}.
+        A card&apos;s score is the average of everyone&apos;s ratings on looks, originality and the stamp, out of {MAX_SCORE}. Two
+        cards on the same score go to a tie-break vote.
         A hand-delivered card has no stamp, so it scores 0 there. You can&apos;t rate your own cards.
       </p>
     </div>

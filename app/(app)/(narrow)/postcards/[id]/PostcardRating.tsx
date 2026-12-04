@@ -3,11 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CRITERIA, MAX_SCORE, formatScore, type CardScore, type RatingRow, type Scores } from "@/lib/ratings";
+import {
+  CRITERIA,
+  MAX_SCORE,
+  MIN_SCORE,
+  SCORE_STEP,
+  formatPoints,
+  formatScore,
+  type CardScore,
+  type RatingRow,
+  type Scores,
+} from "@/lib/ratings";
 import { removeRating, saveRating } from "./rating-actions";
 
 /**
- * Rating a postcard for the card mountain: 1 to 5 on each criterion. Nobody sees
+ * Rating a postcard for the card mountain: 1 to 5 in half points on each criterion, with a slider. Nobody sees
  * anyone else's scores: the card's averages only show once everyone who can rate
  * it has (the database keeps them back until then). Its sender can't rate it.
  */
@@ -32,7 +42,10 @@ export function PostcardRating({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(!mine && !isSender);
-  const [draft, setDraft] = useState<Partial<Scores>>(mine ?? {});
+  // Numbers from the database can arrive as strings ("4.5")
+  const fromRow = (r: RatingRow | null): Partial<Scores> =>
+    r ? { looks: Number(r.looks), originality: Number(r.originality), stamp: r.stamp === null ? null : Number(r.stamp) } : {};
+  const [draft, setDraft] = useState<Partial<Scores>>(fromRow(mine));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toPick = CRITERIA.filter((c) => c.key !== "stamp" || !handDelivered);
@@ -68,7 +81,7 @@ export function PostcardRating({
     );
 
   const yours = (key: (typeof CRITERIA)[number]["key"]) =>
-    key === "stamp" && handDelivered ? 0 : (mine?.[key] ?? null);
+    key === "stamp" && handDelivered ? "0" : mine?.[key] != null ? formatPoints(Number(mine[key])) : "—";
 
   return (
     <section className="card space-y-4" id="rating">
@@ -92,7 +105,7 @@ export function PostcardRating({
       {editing ? (
         <div className="space-y-4">
           <p className="text-sm text-ink-soft">
-            Just the card itself, 1 to {MAX_SCORE}. Nobody sees what you gave: the card&apos;s score only shows once
+            Just the card itself, {MIN_SCORE} to {MAX_SCORE} (half points too). Nobody sees what you gave: the card&apos;s score only shows once
             everyone has rated it.
           </p>
           {CRITERIA.map((c) => (
@@ -106,26 +119,20 @@ export function PostcardRating({
                   stamp. Posted cards can score here.
                 </p>
               ) : (
-                <div className="mt-2 flex gap-2">
-                  {Array.from({ length: MAX_SCORE }, (_, i) => i + 1).map((n) => {
-                    const on = draft[c.key] === n;
-                    return (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={on}
-                        aria-label={`${c.label}: ${n} out of ${MAX_SCORE}`}
-                        onClick={() => setDraft((d) => ({ ...d, [c.key]: n }))}
-                        className={`h-11 w-11 rounded-full border-[1.5px] font-display text-lg font-semibold tabular-nums transition ${
-                          on
-                            ? "border-stamp bg-stamp text-paper"
-                            : "border-ink/20 bg-[#fffdf8] text-ink-soft hover:border-ink/50 hover:text-ink"
-                        }`}
-                      >
-                        {n}
-                      </button>
-                    );
-                  })}
+                <div className="mt-2 flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={MIN_SCORE}
+                    max={MAX_SCORE}
+                    step={SCORE_STEP}
+                    value={draft[c.key] ?? (MIN_SCORE + MAX_SCORE) / 2}
+                    onChange={(e) => setDraft((d) => ({ ...d, [c.key]: Number(e.target.value) }))}
+                    aria-label={`${c.label}, ${MIN_SCORE} to ${MAX_SCORE}`}
+                    className={`h-11 min-w-0 flex-1 accent-[#c2503a] ${typeof draft[c.key] === "number" ? "" : "opacity-40"}`}
+                  />
+                  <span className="w-12 shrink-0 text-right font-display text-2xl font-semibold tabular-nums">
+                    {typeof draft[c.key] === "number" ? formatPoints(draft[c.key]!) : "–"}
+                  </span>
                 </div>
               )}
             </fieldset>
@@ -175,12 +182,12 @@ export function PostcardRating({
           )}
           <p className="text-sm text-ink-soft">
             {score
-              ? `Average of everyone's ratings (${score.count}), out of ${MAX_SCORE}.`
+              ? `Average of everyone's ratings (${score.count}), out of ${MAX_SCORE}. Now that it's out, ratings are locked.`
               : rated === 0
                 ? "Nobody has rated it yet."
-                : `Rated by ${rated} of ${needed}. The score shows once everyone has, so nobody can tell who gave what.`}
+                : `Rated by ${rated} of ${needed}. The score shows once everyone has, so nobody can tell who gave what. You can change yours until then.`}
           </p>
-          {mine && (
+          {mine && !score && (
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-ghost min-h-9 px-4" disabled={busy} onClick={() => setEditing(true)}>
                 Change my rating

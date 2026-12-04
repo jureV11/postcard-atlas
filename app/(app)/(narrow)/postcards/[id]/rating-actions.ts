@@ -1,19 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { MAX_SCORE, type Scores } from "@/lib/ratings";
+import { MAX_SCORE, MIN_SCORE, type Scores } from "@/lib/ratings";
 import { requireMember } from "@/lib/session";
 
 type Result = { error?: string };
 
-const NOT_ALLOWED = "You can rate other people's cards once they've arrived and been revealed.";
-const ok = (n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MAX_SCORE;
+const NOT_ALLOWED =
+  "You can rate other people's cards once they've arrived and been revealed, and change your rating until the score is out.";
+// 1 to 5 in half points
+const ok = (n: unknown) => typeof n === "number" && Number.isInteger(n * 2) && n >= MIN_SCORE && n <= MAX_SCORE;
 
 /** Save your rating (or change it). The stamp is left empty for hand-delivered cards. */
 export async function saveRating(cardId: string, scores: Scores): Promise<Result> {
   const { supabase, member } = await requireMember();
   if (!ok(scores.looks) || !ok(scores.originality) || (scores.stamp !== null && !ok(scores.stamp))) {
-    return { error: `Pick a score from 1 to ${MAX_SCORE} for each.` };
+    return { error: `Pick a score from ${MIN_SCORE} to ${MAX_SCORE} for each.` };
   }
   const { error } = await supabase.from("postcard_ratings").upsert(
     {
@@ -32,7 +34,7 @@ export async function saveRating(cardId: string, scores: Scores): Promise<Result
   return {};
 }
 
-/** Take your rating back. */
+/** Take your rating back (only until the card's score is out; the database checks). */
 export async function removeRating(cardId: string): Promise<Result> {
   const { supabase, member } = await requireMember();
   const { error } = await supabase.from("postcard_ratings").delete().eq("postcard_id", cardId).eq("member_id", member.id);

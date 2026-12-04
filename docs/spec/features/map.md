@@ -41,6 +41,9 @@ data shaping in `lib/atlas.ts`.
 
 - **Person filter** (chips above the map): their sent routes solid, received dotted, the
   rest faded, with "Sent by / Received by" tick boxes and counts. Never both off.
+  A "With:" row then narrows it to the cards between them and one other person (#89):
+  the tick boxes become "Sent to / Received from" that person. Picking someone new starts
+  again from "Anyone".
 - **Map options** panel: Routes, Flag colours, Names, Houses, Colourful map. Defaults
   (since 29 Oct 2026): plain map, routes on, names on, dots for homes, flag colours on.
 - **Replay**: the group's whole history in real travel time (1 day, 1 week or 1 month per

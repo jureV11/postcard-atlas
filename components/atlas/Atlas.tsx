@@ -66,6 +66,8 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
   const [filterId, setFilterId] = useState<string | null>(null);
   // With a person selected: show the cards they sent, received, or both.
   const [directions, setDirections] = useState({ sent: true, received: true });
+  // ...and optionally only the cards between them and one other person (#89)
+  const [otherId, setOtherId] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
 
   // Remember view, routes and colour per device.
@@ -113,13 +115,19 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
 
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const atlas = useMemo(
-    () => deriveAtlas(shownCards, members, filterId, directions),
-    [shownCards, members, filterId, directions],
+    () => deriveAtlas(shownCards, members, filterId, directions, otherId),
+    [shownCards, members, filterId, directions, otherId],
   );
 
   function selectPerson(id: string | null) {
     setFilterId(id);
     setDirections({ sent: true, received: true }); // each new person starts with both
+    setOtherId(null);
+    setSelection(null);
+  }
+  function selectOther(id: string | null) {
+    setOtherId(id);
+    setDirections({ sent: true, received: true });
     setSelection(null);
   }
   function toggleDirection(which: "sent" | "received") {
@@ -131,6 +139,7 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
     setSelection(null);
   }
   const person = filterId ? membersById.get(filterId) : undefined;
+  const other = otherId ? membersById.get(otherId) : undefined;
   const routeColors = useFlagColors(
     atlas.located.map((c) => c.from_country_code),
     flagRoutes,
@@ -193,14 +202,14 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
           <DirectionToggle
             checked={directions.sent}
             onChange={() => toggleDirection("sent")}
-            label={`Sent by ${person.display_name}`}
+            label={other ? `Sent to ${other.display_name}` : `Sent by ${person.display_name}`}
             count={atlas.sentCount}
             sample={<line x1="2" y1="4" x2="22" y2="4" stroke={person.color} strokeWidth="3" strokeLinecap="round" />}
           />
           <DirectionToggle
             checked={directions.received}
             onChange={() => toggleDirection("received")}
-            label={`Received by ${person.display_name}`}
+            label={other ? `Received from ${other.display_name}` : `Received by ${person.display_name}`}
             count={atlas.receivedCount}
             sample={
               <line x1="2" y1="4" x2="22" y2="4" stroke="#2a2622" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 5" />
@@ -212,8 +221,33 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
         </div>
       )}
 
-      {/* The map as a print taped into the journal (tape only from tablet size up) */}
-      <div className="relative">
+      {/* Narrow it to the cards between this person and one other (#89) */}
+      {person && (
+        <div className="flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="mr-0.5 text-ink-soft">With:</span>
+          {[null, ...members.filter((m) => m.id !== person.id)].map((m) => {
+            const active = (m?.id ?? null) === otherId;
+            return (
+              <button
+                key={m?.id ?? "anyone"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => selectOther(m?.id ?? null)}
+                className={`rounded-full border px-3 py-1 font-medium transition ${
+                  active ? "text-white" : "border-ink/15 bg-white/70 text-ink-soft hover:bg-white hover:text-ink"
+                } ${active && !m ? "border-ink bg-ink" : ""}`}
+                style={active && m ? { background: m.color, borderColor: m.color } : undefined}
+              >
+                {m ? m.display_name : "Anyone"}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* The map as a print taped into the journal (tape only from tablet size up). The extra
+          room above keeps the tape off the name chips (#87). */}
+      <div className="relative sm:mt-6">
         <span className="tape tape-tl hidden sm:block" aria-hidden="true" />
         <span className="tape tape-tr hidden sm:block" aria-hidden="true" />
       <div
@@ -321,7 +355,7 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-soft">
         <span className="font-medium text-ink">
           {atlas.countryCount} {atlas.countryCount === 1 ? "country" : "countries"}
-          {filterId ? ` · ${membersById.get(filterId)?.display_name}` : ""}
+          {person ? ` · ${person.display_name}${other ? ` and ${other.display_name}` : ""}` : ""}
         </span>
         <span className="flex items-center gap-1.5">
           <svg width="16" height="12" aria-hidden="true">
