@@ -5,6 +5,8 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | The stamp becomes a bonus of up to +0.5 on top of the average of looks and originality, instead of a third of the score with 0 for hand-delivered (`0031`) | The group wasn't sold on the stamp: as a full third it could sink a great card, and a hand-delivered card scored below the ugliest stamp. Dropping it would lose something, so it still counts and still rewards posting, but can only add |
+| 2026-12-04 | No questions next to the rating sliders, just the names | "Have you seen a card like this before?" read backwards (yes meant a low score), and any hint nudges people to judge one particular thing |
 | 2026-12-04 | The map's person filter gets a second "With:" pick for the cards between two people (#89) | To see the postcard story between two friends on its own |
 | 2026-12-04 | Ratings can be changed until a card's score is out, then they're locked (tie-break votes too) | Changing a rating after the score shows would move it and give away who changed it |
 | 2026-12-04 | Ratings in half points with a slider; cards on the same score go to a "which is better?" vote of the whole group | Whole numbers gave too many ties and too little room; with five voters a head-to-head can't end level |

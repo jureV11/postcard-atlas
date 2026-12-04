@@ -4,6 +4,8 @@ import { Flag } from "@/components/Flag";
 import { loadGroupData } from "@/lib/postcards";
 import {
   MAX_SCORE,
+  STAMP_BONUS,
+  TOP_SCORE,
   buildMountain,
   canRate,
   duelWinner,
@@ -81,8 +83,8 @@ export default async function MountainPage({ searchParams }: { searchParams: Pro
         </Link>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">The card mountain</h1>
         <p className="mt-1 text-ink-soft">
-          Everyone rates each other&apos;s cards from 1 to {MAX_SCORE} on looks, originality and the stamp. The best card sits
-          on the summit.
+          Everyone rates each other&apos;s cards from 1 to {MAX_SCORE} on looks and originality, with the stamp as a bonus on
+          top. The best card sits on the summit.
         </p>
       </div>
 
@@ -239,9 +241,9 @@ export default async function MountainPage({ searchParams }: { searchParams: Pro
       )}
 
       <p className="text-xs text-ink-soft">
-        A card&apos;s score is the average of everyone&apos;s ratings on looks, originality and the stamp, out of {MAX_SCORE}. Two
-        cards on the same score go to a tie-break vote.
-        A hand-delivered card has no stamp, so it scores 0 there. You can&apos;t rate your own cards.
+        A card&apos;s score is everyone&apos;s average for looks and originality, plus a stamp bonus of up to +{STAMP_BONUS} (a
+        stamp rated 1 adds nothing, one rated 5 adds the lot), so the top score is {TOP_SCORE}. A hand-delivered card has no
+        stamp, so no bonus. Two cards on the same score go to a tie-break vote. You can&apos;t rate your own cards.
       </p>
     </div>
   );

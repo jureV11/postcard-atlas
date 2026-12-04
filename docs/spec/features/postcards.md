@@ -61,13 +61,12 @@ what each person can do.
 - Code: `lib/postcardChat.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardChat.tsx` and
   `chat-actions.ts`.
 
-## Ratings: the card mountain (`0029`, `0030`)
+## Ratings: the card mountain (`0029`, `0030`, `0031`)
 
 - Everyone rates the group's cards from **1 to 5 in half points**, with a slider, on three
-  things about the card itself:
-  **looks** (do you like how it looks?), **originality** (have you seen a card like this
-  before?) and the **stamp** (how cool is it?). A hand-delivered card has no stamp, so it
-  scores **0** there, to encourage posting.
+  things about the card itself: **looks**, **originality** and the **stamp**. Higher is
+  always better. The sliders have no questions or hints next to them, so nobody is nudged
+  towards one way of judging. A hand-delivered card has no stamp, so no stamp slider.
 - Only cards that have **arrived and are public**; never your own card. Lost cards aren't
   rated (for now). You can change your rating or take it back **until the card's score is
   out**; then it's locked (`postcard_rating_locked`), so a moving score can't give away who
@@ -77,7 +76,11 @@ what each person can do.
   nobody can tell who gave what or copy the group. Until then the card shows "rated by
   3 of 4". The database enforces this: you can only read your own ratings, and the
   averages come from `postcard_rating_board()`, which holds them back until then.
-- A card's score is the average of the three criteria averages, shown to one decimal.
+- A card's score (`0031`) is the average of everyone's **looks** and **originality**
+  ratings, plus a **stamp bonus** on top: the stamp's average rating turns into +0 (rated
+  1) up to **+0.5** (rated 5), in a straight line between. The stamp can only add, never
+  pull a card down, and still rewards posting; a hand-delivered card gets no bonus. The
+  best score is **5.5**, shown to one decimal.
 - **Twins:** if someone sent the same card to several people, its sender marks the copies
   "Same card as …" on the card page (`postcards.same_as`). They count as one: only the
   original is rated (rating from a copy's page rates the original), the mountain shows it

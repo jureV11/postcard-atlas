@@ -6,15 +6,24 @@ import type { Postcard } from "@/lib/types";
 // everyone's ratings private: you only ever read your own, and a card's averages
 // only come out once everyone who can rate it has.
 
+// No questions next to them on purpose: a hint nudges people to think of one
+// thing. Higher is always better.
 export const CRITERIA = [
-  { key: "looks", label: "Looks", question: "Do you like how it looks?" },
-  { key: "originality", label: "Originality", question: "Have you seen a card like this before?" },
-  { key: "stamp", label: "Stamp", question: "How cool is the stamp?" },
+  { key: "looks", label: "Looks" },
+  { key: "originality", label: "Originality" },
+  { key: "stamp", label: "Stamp" },
 ] as const;
 export type Criterion = (typeof CRITERIA)[number]["key"];
 export const MIN_SCORE = 1;
 export const MAX_SCORE = 5;
 export const SCORE_STEP = 0.5; // half points (migration 0030)
+/** The stamp is a bonus on top: a stamp rated 1 adds nothing, one rated 5 adds this much. */
+export const STAMP_BONUS = 0.5;
+/** The best score a card can get: a perfect posted card. */
+export const TOP_SCORE = MAX_SCORE + STAMP_BONUS;
+
+/** The bonus for a stamp's average rating: 1 → +0, 5 → +0.5, straight line in between. */
+export const stampBonus = (stamp: number) => ((stamp - MIN_SCORE) / (MAX_SCORE - MIN_SCORE)) * STAMP_BONUS;
 
 export type RatingRow = { postcard_id: string; looks: number; originality: number; stamp: number | null };
 export type Scores = { looks: number; originality: number; stamp: number | null };
@@ -43,21 +52,24 @@ export type BoardRow = {
 };
 
 export type CardScore = {
-  score: number; // average of the three criteria, 0–5
-  byCriterion: Record<Criterion, number>;
+  score: number; // average of looks and originality, plus the stamp bonus: 1–5.5
+  byCriterion: { looks: number; originality: number; stamp: number | null }; // averages; no stamp if hand-delivered
+  bonus: number; // the stamp bonus, 0–0.5
   count: number; // how many people rated it
 };
 
 /**
- * A card's score, or null while not everyone has rated it. A hand-delivered card
- * has no stamp, so its stamp counts as 0: posting a card is worth more.
+ * A card's score, or null while not everyone has rated it: the average of looks
+ * and originality, plus the stamp bonus (migration 0031). The stamp can only add,
+ * never pull a card down. A hand-delivered card has no stamp, so no bonus.
  */
 export function scoreOf(row: BoardRow | undefined, card: Pick<Postcard, "hand_delivered">): CardScore | null {
   if (!row || row.looks === null || row.originality === null) return null;
-  const stamp = card.hand_delivered ? 0 : row.stamp;
-  if (stamp === null) return null;
-  const byCriterion = { looks: Number(row.looks), originality: Number(row.originality), stamp: Number(stamp) };
-  return { score: (byCriterion.looks + byCriterion.originality + byCriterion.stamp) / 3, byCriterion, count: row.rated };
+  if (!card.hand_delivered && row.stamp === null) return null;
+  const stamp = card.hand_delivered ? null : Number(row.stamp);
+  const byCriterion = { looks: Number(row.looks), originality: Number(row.originality), stamp };
+  const bonus = stamp === null ? 0 : stampBonus(stamp);
+  return { score: (byCriterion.looks + byCriterion.originality) / 2 + bonus, byCriterion, bonus, count: row.rated };
 }
 
 /** One decimal, the way scores are shown: 4.3 (halves round up, as in the database) */
