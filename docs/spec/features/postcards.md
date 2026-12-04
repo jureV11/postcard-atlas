@@ -61,6 +61,33 @@ what each person can do.
 - Code: `lib/postcardChat.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardChat.tsx` and
   `chat-actions.ts`.
 
+## Ratings: the card mountain (`0029`)
+
+- Everyone rates the group's cards from **1 to 5** on three things about the card itself:
+  **looks** (do you like how it looks?), **originality** (have you seen a card like this
+  before?) and the **stamp** (how cool is it?). A hand-delivered card has no stamp, so it
+  scores **0** there, to encourage posting.
+- Only cards that have **arrived and are public**; never your own card. You can change
+  your rating or take it back.
+- **Nobody ever sees anyone else's rating**, and a card's score only shows once
+  **everyone who can rate it has** (everyone still in the group except its sender), so
+  nobody can tell who gave what or copy the group. Until then the card shows "rated by
+  3 of 4". The database enforces this: you can only read your own ratings, and the
+  averages come from `postcard_rating_board()`, which holds them back until then.
+- A card's score is the average of the three criteria averages, shown to one decimal.
+- **Twins:** if someone sent the same card to several people, its sender marks the copies
+  "Same card as …" on the card page (`postcards.same_as`). They count as one: only the
+  original is rated (rating from a copy's page rates the original), the mountain shows it
+  once ("sent 2 times"). Both must have arrived and be public. No chains: an original
+  can't be a copy, and a card with copies can't become one.
+- The postcard page has the rating box under the message. The **card mountain**
+  (`/leaderboard/mountain`) shows the best six as a mountain (1, 2 and 3 cards from the
+  summit down), the rest in a list, all time or by the year it was posted, a
+  "Still to rate" pile and a "Waiting for the others" pile. Ties go to the card more
+  people rated, then the older one.
+- Code: `lib/ratings.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardRating.tsx`,
+  `TwinPicker.tsx` and `rating-actions.ts`, `app/(app)/(narrow)/leaderboard/mountain/page.tsx`.
+
 ## Private postcards (`0020`, #23)
 
 Cards someone sent to, or got from, people outside the group: photos, message, dates,
@@ -74,7 +101,7 @@ fastest and slowest as luggage tags), postcards grouped by month with date stamp
 newest or oldest first, search by town, country, person, month or message (accents
 ignored, only over cards you can already see), a "Lost in the post" row.
 Each postcard page shows the country outline with the town marked, the flip-over photos,
-the nicheness breakdown, reactions and comments. The message and note show links,
+the nicheness breakdown, the rating box, reactions and comments. The message and note show links,
 `**bold**` and `*italic*`; short previews (the wall, the map panel, the inbox) drop the stars.
 
 Click, tap, or use Enter or Space on the card to see it **up close** (#84): full screen,

@@ -5,6 +5,9 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | The same card sent to several people is marked as twins by its sender and rated once | A few cards were sent in copies before ratings existed; rating each copy would put one card on the mountain twice |
+| 2026-12-04 | The card mountain: cards rated 1–5 on looks, originality and the stamp; a hand-delivered card scores 0 on the stamp | Talked over in the group: judge the card itself, not the message or the trip. Every card on the same criteria, and a 0 for no stamp encourages posting "Quality" was dropped because nobody can measure it from a photo, and "I want it" because it overlapped with looks |
+| 2026-12-04 | Nobody sees anyone's rating, and a card's score only shows once everyone has rated it; you can't rate your own | So nobody can tell who gave what, copies the group's score or votes up their own card |
 | 2026-12-03 | Profile maps are drawn only when they're nearly on screen | The second map (#78) made profiles noticeably slower to open; each map draws every country |
 | 2026-12-03 | Tapping a postcard opens it up close with zoom; turning it over is its own button (#84) | Reading the back of a card needs zoom on a phone, and one tap can't do both |
 | 2026-12-03 | City search keeps the town and drops a same-named airfield or peak (#83) | They showed as two identical rows; nobody sends a postcard from an airfield |

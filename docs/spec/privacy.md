@@ -43,6 +43,11 @@ Each must use the same rule, never a looser one:
   rule for any member; `postcard_open_for_chat` also requires the card to be out of the
   post (arrived or lost). A card in the post can't be reacted to or commented on.
   Comment notifications only go to people who can see the card.
+- **Ratings** (`0029`): only cards that have arrived and are public can be rated, so a
+  card in the post or a trip still being revealed never shows up. Nobody can read
+  anyone else's rating; a card's averages only come out once everyone who can rate it
+  has (`postcard_rating_board`). Twin links (`postcard_twin_links`) only show when both
+  cards are public.
 - **Notifications**: never anything about a card in the post. See [features/inbox.md](features/inbox.md).
 - **Cards owed** (`lib/owe.ts`): only counts what you can see: cards you received, and
   your own cards. A friend's card on its way to you can't count, or it would give it away.
