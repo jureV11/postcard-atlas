@@ -9,6 +9,7 @@ export const MAX_STOPS = 30; // places on one trip after the first (the database
 
 export type MeetupWithPhotos = Meetup & {
   memberIds: string[];
+  postcardIds: string[]; // the postcards about it, in the order they were linked (#95)
   notes: MeetupNote[]; // oldest first
   photos: (MeetupPhoto & { url: string | null; posterUrl: string | null })[]; // in the order people put them (videos too, #55)
 };
@@ -20,16 +21,46 @@ export async function loadMeetups(supabase: PostgrestClient, id?: string): Promi
   const { data } = await query;
   type Row = Meetup & { meetup_members: { member_id: string }[]; meetup_photos: MeetupPhoto[]; meetup_notes: MeetupNote[] };
   const rows = (data ?? []) as Row[];
+  const cards = await loadMeetupPostcards(supabase, rows, id);
 
   const urls = await signPaths(supabase, "meetups", rows.flatMap((r) => r.meetup_photos.flatMap((p) => [p.path, p.poster_path])));
   return rows.map(({ meetup_members, meetup_photos, meetup_notes, ...m }) => ({
     ...m,
     memberIds: meetup_members.map((mm) => mm.member_id),
+    postcardIds: cards.get(m.id) ?? [],
     notes: [...meetup_notes].sort((a, b) => a.created_at.localeCompare(b.created_at)),
     photos: [...meetup_photos]
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.created_at.localeCompare(b.created_at))
       .map((p) => ({ ...p, url: urls.get(p.path) ?? null, posterUrl: p.poster_path ? (urls.get(p.poster_path) ?? null) : null })),
   }));
+}
+
+/**
+ * The postcards linked to each meetup (#95), in the order they were linked. Before
+ * migration 0032 there's no meetup_postcards table, so it falls back to the one card
+ * in meetups.postcard_id.
+ */
+async function loadMeetupPostcards(supabase: PostgrestClient, rows: Meetup[], id?: string): Promise<Map<string, string[]>> {
+  let query = supabase.from("meetup_postcards").select("meetup_id, postcard_id, created_at").order("created_at");
+  if (id) query = query.eq("meetup_id", id);
+  const { data, error } = await query;
+  const byMeetup = new Map<string, string[]>();
+  if (error) {
+    for (const m of rows) if (m.postcard_id) byMeetup.set(m.id, [m.postcard_id]);
+    return byMeetup;
+  }
+  for (const r of (data ?? []) as { meetup_id: string; postcard_id: string }[])
+    byMeetup.set(r.meetup_id, [...(byMeetup.get(r.meetup_id) ?? []), r.postcard_id]);
+  return byMeetup;
+}
+
+/** The meetups a postcard is about (#95), oldest first. Before migration 0032, the ones with it in meetups.postcard_id. */
+export async function meetupsAbout(supabase: PostgrestClient, postcardId: string) {
+  const columns = "id, title, starts_on, ends_on";
+  const { data: links, error } = await supabase.from("meetup_postcards").select("meetup_id").eq("postcard_id", postcardId);
+  if (error) return supabase.from("meetups").select(columns).eq("postcard_id", postcardId).order("starts_on");
+  const ids = (links ?? []).map((l) => l.meetup_id as string);
+  return supabase.from("meetups").select(columns).in("id", ids).order("starts_on");
 }
 
 /** The meetup's main photo (or the first photo). Never a video: it's shown as a picture. */

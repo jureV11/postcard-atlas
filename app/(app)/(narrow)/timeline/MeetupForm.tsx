@@ -20,7 +20,7 @@ export type MeetupFormValues = {
   endsOn: string;
   places: (City | null)[]; // in the order you went; an empty one is a search still to fill in
   memberIds: string[];
-  postcardId: string;
+  postcardIds: string[]; // the postcards about it (#95); an empty one is a pick still to make
   flagCodes: string[]; // picked by hand (#65); empty = the first place's flag
 };
 
@@ -75,6 +75,60 @@ function Flags({ places, picked, onChange }: { places: City[]; picked: string[];
  * Where it was: one city, or a trip through several in the order you went (#45).
  * Each gets a pin, and a trip's are joined up on the maps.
  */
+/** The postcards about a meetup (#95): one pick each, and room for another when several were sent. */
+function Postcards({ options, picked, onChange }: { options: PostcardOption[]; picked: string[]; onChange: (ids: string[]) => void }) {
+  const rows = picked.length ? picked : [""];
+  const update = (i: number, id: string) => onChange(rows.map((p, j) => (j === i ? id : p)));
+  const remove = (i: number) => onChange(rows.filter((_, j) => j !== i));
+  const several = rows.length > 1;
+
+  return (
+    <div>
+      <label htmlFor="postcard-0" className="label">
+        {several ? "Postcards about it" : "A postcard about it"} <span className="font-normal text-ink-soft">(optional)</span>
+      </label>
+      <ul className="space-y-2">
+        {rows.map((id, i) => (
+          <li key={i} className="flex items-center gap-2">
+            <select
+              id={`postcard-${i}`}
+              className="input min-w-0 flex-1"
+              value={id}
+              onChange={(e) => update(i, e.target.value)}
+              aria-label={several ? `Postcard ${i + 1}` : undefined}
+            >
+              <option value="">{several ? "Pick a postcard" : "None"}</option>
+              {/* A card picked in another row isn't offered twice */}
+              {options
+                .filter((o) => o.id === id || !rows.includes(o.id))
+                .map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+            </select>
+            {several && (
+              <button
+                type="button"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-paper-deep hover:text-stamp"
+                aria-label={`Remove postcard ${i + 1}`}
+                onClick={() => remove(i)}
+              >
+                ✕
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {rows[rows.length - 1] && rows.length < options.length && (
+        <button type="button" className="mt-2 text-left text-sm font-medium text-ink hover:underline" onClick={() => onChange([...rows, ""])}>
+          + Add another postcard
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Places({ places, onChange }: { places: (City | null)[]; onChange: (places: (City | null)[]) => void }) {
   const rows = places.length ? places : [null];
   const trip = rows.length > 1;
@@ -174,7 +228,7 @@ export function MeetupForm({
       endsOn: v.endsOn || null,
       places: v.places.filter((p): p is City => !!p),
       memberIds: v.memberIds,
-      postcardId: v.postcardId || null,
+      postcardIds: v.postcardIds.filter(Boolean),
       flagCodes: v.flagCodes,
       hadFlags: initial.flagCodes.length > 0,
     });
@@ -235,19 +289,7 @@ export function MeetupForm({
       </div>
 
       {postcards.length > 0 && (
-        <div>
-          <label htmlFor="postcard" className="label">
-            A postcard about it <span className="font-normal text-ink-soft">(optional)</span>
-          </label>
-          <select id="postcard" className="input" value={v.postcardId} onChange={(e) => set("postcardId", e.target.value)}>
-            <option value="">None</option>
-            {postcards.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Postcards options={postcards} picked={v.postcardIds} onChange={(ids) => set("postcardIds", ids)} />
       )}
 
       {error && <p className="error">{error}</p>}

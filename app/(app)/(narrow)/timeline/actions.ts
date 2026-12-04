@@ -22,7 +22,7 @@ export type MeetupInput = {
   endsOn: string | null;
   places: City[]; // in the order you went; the first is the meetup's own city
   memberIds: string[];
-  postcardId: string | null;
+  postcardIds: string[]; // the postcards about it (#95)
   flagCodes: string[]; // countries whose flags it shows (#65); empty = the first place's
   hadFlags: boolean; // it had flags picked before, so an empty list has to be saved to clear them
 };
@@ -36,6 +36,7 @@ export async function saveMeetup(input: MeetupInput): Promise<Result & { id?: st
   if (new Set(input.memberIds).size < 2) return { error: "Add who else was there: a meetup needs at least two people." };
   if (input.places.length > MAX_STOPS + 1) return { error: `A trip can have up to ${MAX_STOPS + 1} places.` };
 
+  const postcardIds = [...new Set(input.postcardIds)];
   const [first, ...rest] = input.places;
   const fields = {
     title,
@@ -47,7 +48,8 @@ export async function saveMeetup(input: MeetupInput): Promise<Result & { id?: st
     lat: first?.lat ?? null,
     lng: first?.lng ?? null,
     stops: rest.map(({ name, country, countryCode, lat, lng }) => ({ name, country, countryCode, lat, lng })),
-    postcard_id: input.postcardId,
+    // The first card stays here too, for a page still on the old version (before #95)
+    postcard_id: postcardIds[0] ?? null,
   };
   // Only countries on the trip, once each. Sent only when there's something to save, so
   // meetups still save on a database that hasn't had migration 0026 yet.
@@ -85,6 +87,25 @@ export async function saveMeetup(input: MeetupInput): Promise<Result & { id?: st
     const { error } = await supabase.from("meetup_members").insert(added.map((member_id) => ({ meetup_id: id, member_id })));
     if (error) return { error: error.message, id };
   }
+  // The postcards about it: only the changes, like who was there
+  const { data: linked, error: linkError } = await supabase.from("meetup_postcards").select("postcard_id").eq("meetup_id", id);
+  if (linkError) {
+    // Before migration 0032 only one card fits, in meetups.postcard_id (saved above)
+    if (postcardIds.length > 1) return { error: "Linking more than one postcard needs a small database update first (migration 0032).", id };
+  } else {
+    const had = new Set((linked ?? []).map((r) => r.postcard_id as string));
+    const unlinked = [...had].filter((c) => !postcardIds.includes(c));
+    const toLink = postcardIds.filter((c) => !had.has(c));
+    if (unlinked.length) {
+      const { error } = await supabase.from("meetup_postcards").delete().eq("meetup_id", id).in("postcard_id", unlinked);
+      if (error) return { error: error.message, id };
+    }
+    if (toLink.length) {
+      const { error } = await supabase.from("meetup_postcards").insert(toLink.map((postcard_id) => ({ meetup_id: id, postcard_id })));
+      if (error) return { error: error.message, id };
+    }
+  }
+
   // The inbox message comes from the database; a phone notification too, if they're on
   const others = added.filter((m) => m !== member.id);
   if (others.length)

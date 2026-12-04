@@ -5,6 +5,7 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | A meetup can link several postcards, in a new `meetup_postcards` table (`0032`, #95); `meetups.postcard_id` stays and keeps the first | Sometimes several cards are sent about one meetup. Migrations only add, so the old column can't go, and keeping it filled means the site works while the new version rolls out |
 | 2026-12-04 | The stamp becomes a bonus of up to +0.5 on top of the average of looks and originality, instead of a third of the score with 0 for hand-delivered (`0031`) | The group wasn't sold on the stamp: as a full third it could sink a great card, and a hand-delivered card scored below the ugliest stamp. Dropping it would lose something, so it still counts and still rewards posting, but can only add |
 | 2026-12-04 | No questions next to the rating sliders, just the names | "Have you seen a card like this before?" read backwards (yes meant a low score), and any hint nudges people to judge one particular thing |
 | 2026-12-04 | The map's person filter gets a second "With:" pick for the cards between two people (#89) | To see the postcard story between two friends on its own |

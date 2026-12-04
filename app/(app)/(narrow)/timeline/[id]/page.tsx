@@ -22,8 +22,8 @@ export default async function MeetupPage({ params }: { params: Promise<{ id: str
   const attendees = m.memberIds.flatMap((mid) => membersById.get(mid) ?? []);
   const places = meetupPlaces(m);
   const oneCountry = new Set(places.map((p) => p.countryCode)).size === 1;
-  // Only a delivered, public card is linked, so nothing about a surprise shows
-  const card = postcards.find((c) => c.id === m.postcard_id && c.status === "received" && c.is_public);
+  // Only delivered, public cards are linked, so nothing about a surprise shows. Several can be (#95).
+  const cards = m.postcardIds.flatMap((cid) => postcards.find((c) => c.id === cid && c.status === "received" && c.is_public) ?? []);
 
   return (
     <div className="space-y-8">
@@ -123,20 +123,20 @@ export default async function MeetupPage({ params }: { params: Promise<{ id: str
             )}
           </section>
 
-          {card && (
-            <Link href={`/postcards/${card.id}`} className="card flex items-center gap-3 p-4 transition hover:bg-white">
+          {cards.map((card) => (
+            <Link key={card.id} href={`/postcards/${card.id}`} className="card flex items-center gap-3 p-4 transition hover:bg-white">
               <span className="text-2xl" aria-hidden="true">
                 ✉
               </span>
               <span className="min-w-0 text-sm">
-                <span className="block text-ink-soft">The postcard about it</span>
+                <span className="block text-ink-soft">{cards.length > 1 ? "A postcard about it" : "The postcard about it"}</span>
                 <span className="block truncate font-medium">
                   {membersById.get(card.sender_id!)?.display_name} → {membersById.get(card.recipient_id)?.display_name} ·{" "}
                   {formatDate(card.sent_on)}
                 </span>
               </span>
             </Link>
-          )}
+          ))}
         </div>
       </div>
 
