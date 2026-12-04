@@ -61,14 +61,17 @@ what each person can do.
 - Code: `lib/postcardChat.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardChat.tsx` and
   `chat-actions.ts`.
 
-## Ratings: the card mountain (`0029`)
+## Ratings: the card mountain (`0029`, `0030`)
 
-- Everyone rates the group's cards from **1 to 5** on three things about the card itself:
+- Everyone rates the group's cards from **1 to 5 in half points**, with a slider, on three
+  things about the card itself:
   **looks** (do you like how it looks?), **originality** (have you seen a card like this
   before?) and the **stamp** (how cool is it?). A hand-delivered card has no stamp, so it
   scores **0** there, to encourage posting.
-- Only cards that have **arrived and are public**; never your own card. You can change
-  your rating or take it back.
+- Only cards that have **arrived and are public**; never your own card. Lost cards aren't
+  rated (for now). You can change your rating or take it back **until the card's score is
+  out**; then it's locked (`postcard_rating_locked`), so a moving score can't give away who
+  changed what. Tie-break votes likewise lock once everyone has voted.
 - **Nobody ever sees anyone else's rating**, and a card's score only shows once
   **everyone who can rate it has** (everyone still in the group except its sender), so
   nobody can tell who gave what or copy the group. Until then the card shows "rated by
@@ -83,10 +86,19 @@ what each person can do.
 - The postcard page has the rating box under the message. The **card mountain**
   (`/leaderboard/mountain`) shows the best six as a mountain (1, 2 and 3 cards from the
   summit down), the rest in a list, all time or by the year it was posted, a
-  "Still to rate" pile and a "Waiting for the others" pile. Ties go to the card more
-  people rated, then the older one.
+  "Still to rate" pile and a "Waiting for the others" pile.
+- **Tie-breaks** (`0030`): two cards with the same score (as shown, one decimal) go to a
+  vote: everyone still in the group, senders included, picks the better one on the
+  mountain page, and the winner goes above. Votes are secret like ratings: you only read
+  your own, and a pair's tally (`postcard_duel_board()`) only comes out once everyone has
+  voted. With three or more cards on one score, each pair is a vote and the most wins go
+  first. Until a vote is done, the card more people rated, then the older one, goes first.
+  The votes are at the top of the mountain page, and everyone gets an inbox message
+  when a tie-break starts; a card's sender gets one when it's been fully rated
+  (see [inbox.md](inbox.md)).
 - Code: `lib/ratings.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardRating.tsx`,
-  `TwinPicker.tsx` and `rating-actions.ts`, `app/(app)/(narrow)/leaderboard/mountain/page.tsx`.
+  `TwinPicker.tsx` and `rating-actions.ts`, `app/(app)/(narrow)/leaderboard/mountain/`
+  (`page.tsx`, `DuelVote.tsx`, `actions.ts`).
 
 ## Private postcards (`0020`, #23)
 

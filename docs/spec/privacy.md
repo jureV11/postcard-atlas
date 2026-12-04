@@ -46,7 +46,8 @@ Each must use the same rule, never a looser one:
 - **Ratings** (`0029`): only cards that have arrived and are public can be rated, so a
   card in the post or a trip still being revealed never shows up. Nobody can read
   anyone else's rating; a card's averages only come out once everyone who can rate it
-  has (`postcard_rating_board`). Twin links (`postcard_twin_links`) only show when both
+  has (`postcard_rating_board`). Tie-break votes (`0030`) work the same way: only your
+  own are readable, and a pair's tally only comes out once everyone has voted. Twin links (`postcard_twin_links`) only show when both
   cards are public.
 - **Notifications**: never anything about a card in the post. See [features/inbox.md](features/inbox.md).
 - **Cards owed** (`lib/owe.ts`): only counts what you can see: cards you received, and

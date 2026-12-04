@@ -3,7 +3,7 @@
 ## Inbox (`/inbox`, in the avatar menu)
 
 Table `inbox_messages` (`0020`), message kinds: `arrived`, `achievement`, `meetup`,
-`comment` (`0024`). Most are written by database triggers, so they can't be skipped.
+`comment` (`0024`), `rating` and `tiebreak` (`0030`). Most are written by database triggers, so they can't be skipped.
 
 | Kind | Who gets it | When |
 |---|---|---|
@@ -11,6 +11,8 @@ Table `inbox_messages` (`0020`), message kinds: `arrived`, `achievement`, `meetu
 | `meetup` | Each person added to a meetup | Someone adds them |
 | `achievement` | You | You unlock an achievement (recorded on page load) |
 | `comment` | The card's sender, recipient and earlier commenters who can see it | A new comment, never to its writer |
+| `rating` | The card's sender | Everyone has rated their card (with its score) |
+| `tiebreak` | Everyone still in the group | A newly finished card lands on the same score as another finished card; links to the mountain |
 
 - An unread count shows as a red badge on the avatar.
 - The envelope toggles read/unread; the bin deletes with Undo (soft delete).

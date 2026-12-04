@@ -212,8 +212,9 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
         </div>
       )}
 
-      {/* The map as a print taped into the journal (tape only from tablet size up) */}
-      <div className="relative">
+      {/* The map as a print taped into the journal (tape only from tablet size up). The extra
+          room above keeps the tape off the name chips (#87). */}
+      <div className="relative sm:mt-6">
         <span className="tape tape-tl hidden sm:block" aria-hidden="true" />
         <span className="tape tape-tr hidden sm:block" aria-hidden="true" />
       <div

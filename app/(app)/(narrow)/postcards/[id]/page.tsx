@@ -13,7 +13,7 @@ import { meetupDates } from "@/lib/meetups";
 import { withFormerLabel } from "@/lib/members";
 import { nicheScores } from "@/lib/niche";
 import { loadPostcardChat } from "@/lib/postcardChat";
-import { loadBoard, loadMyRatings, loadTwins, scoreOf } from "@/lib/ratings";
+import { loadBoard, loadMyRatings, loadTwins, rateable, scoreOf } from "@/lib/ratings";
 import { visibleTo } from "@/lib/postcards";
 import { requireMember } from "@/lib/session";
 import { signAvatarUrls, signPaths } from "@/lib/storage";
@@ -88,7 +88,7 @@ export default async function PostcardPage({
   const me = everyone.find((m) => m.id === member.id) ?? null;
   // The card mountain: others rate it once it's arrived and been revealed; its sender sees how it did.
   // A copy of another card from the same sender (a twin) is rated through that original.
-  const showRating = arrived && card.is_public;
+  const showRating = rateable(card);
   const [board, twins] = showRating ? await Promise.all([loadBoard(supabase), loadTwins(supabase)]) : [null, new Map<string, string>()];
   const originalId = twins.get(card.id) ?? null;
   const { data: originalRow } = originalId

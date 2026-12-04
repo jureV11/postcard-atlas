@@ -5,8 +5,12 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | Ratings can be changed until a card's score is out, then they're locked (tie-break votes too) | Changing a rating after the score shows would move it and give away who changed it |
+| 2026-12-04 | Ratings in half points with a slider; cards on the same score go to a "which is better?" vote of the whole group | Whole numbers gave too many ties and too little room; with five voters a head-to-head can't end level |
+| 2026-12-04 | Lost cards aren't rated, for now | Talked over: they'd have photos (cards are photographed before posting), but it was left for later |
+| 2026-12-04 | More room above the taped map on tablet and desktop (#87) | The washi tape ran into the row of names |
 | 2026-12-04 | The same card sent to several people is marked as twins by its sender and rated once | A few cards were sent in copies before ratings existed; rating each copy would put one card on the mountain twice |
-| 2026-12-04 | The card mountain: cards rated 1–5 on looks, originality and the stamp; a hand-delivered card scores 0 on the stamp | Talked over in the group: judge the card itself, not the message or the trip. Every card on the same criteria, and a 0 for no stamp encourages posting "Quality" was dropped because nobody can measure it from a photo, and "I want it" because it overlapped with looks |
+| 2026-12-04 | The card mountain: cards rated 1–5 on looks, originality and the stamp; a hand-delivered card scores 0 on the stamp | Talked over in the group: judge the card itself, not the message or the trip. Every card on the same criteria, and a 0 for no stamp encourages posting. "Quality" was dropped because nobody can measure it from a photo, and "I want it" because it overlapped with looks |
 | 2026-12-04 | Nobody sees anyone's rating, and a card's score only shows once everyone has rated it; you can't rate your own | So nobody can tell who gave what, copies the group's score or votes up their own card |
 | 2026-12-03 | Profile maps are drawn only when they're nearly on screen | The second map (#78) made profiles noticeably slower to open; each map draws every country |
 | 2026-12-03 | Tapping a postcard opens it up close with zoom; turning it over is its own button (#84) | Reading the back of a card needs zoom on a phone, and one tap can't do both |
