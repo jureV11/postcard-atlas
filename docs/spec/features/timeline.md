@@ -41,6 +41,12 @@ Code in `components/Timeline.tsx`, `TimelineMap.tsx`, `TripMap.tsx`, `MeetupStat
   still doesn't fit is cropped around the focus point as usual.
 - On phones it's newest first, and Timeline is in the tab bar.
 - Search. Meetups can be linked to postcards about them (arrived public cards only).
+  **Several cards** (#95, `0032`): sometimes more than one card is sent about the same
+  meetup, so the form has "+ Add another postcard" for one more pick each (a card picked
+  once isn't offered again). The links are rows in `meetup_postcards`, and the database
+  only lets a delivered, public card from your own group be linked. `meetups.postcard_id`
+  keeps the first one, for a page still on the old version. The meetup page lists every
+  linked card, and each card's page lists every meetup it's about.
 - **Who was there** (#66): everyone who has been at a meetup, as avatar chips (most
   meetups first; scrolls sideways on its own on phones). Tap people to show only the
   meetups they were **all** at, on the line, in the search and on the map; with two or

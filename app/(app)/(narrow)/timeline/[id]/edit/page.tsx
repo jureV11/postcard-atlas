@@ -28,7 +28,7 @@ export default async function EditMeetupPage({ params }: { params: Promise<{ id:
           endsOn: m.ends_on ?? "",
           places: meetupPlaces(m),
           memberIds: m.memberIds,
-          postcardId: m.postcard_id ?? "",
+          postcardIds: m.postcardIds,
           flagCodes: m.flag_codes ?? [],
         }}
         // Former members who were there stay listed, so saving doesn't drop them

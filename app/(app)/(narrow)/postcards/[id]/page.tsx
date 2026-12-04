@@ -9,7 +9,7 @@ import { PostcardFlip } from "@/components/PostcardFlip";
 import { daysBetween, formatDate, todayLocal } from "@/lib/dates";
 import { Linkify } from "@/components/Linkify";
 import { formatKm, haversineKm } from "@/lib/geo";
-import { meetupDates } from "@/lib/meetups";
+import { meetupDates, meetupsAbout } from "@/lib/meetups";
 import { withFormerLabel } from "@/lib/members";
 import { nicheScores } from "@/lib/niche";
 import { loadPostcardChat } from "@/lib/postcardChat";
@@ -73,11 +73,9 @@ export default async function PostcardPage({
     .eq("group_id", member.group_id)
     .is("left_at", null);
   const [niche] = await nicheScores([card], (homeRows ?? []) as Member[]);
-  // Meetups on the timeline that link to this card (only delivered, public cards can be linked)
-  const { data: meetupRows } =
-    arrived && card.is_public
-      ? await supabase.from("meetups").select("id, title, starts_on, ends_on").eq("postcard_id", card.id).order("starts_on")
-      : { data: null };
+  // Meetups on the timeline that link to this card (only delivered, public cards can be linked).
+  // A meetup can link several cards (#95); before migration 0032, only the one in meetups.postcard_id.
+  const { data: meetupRows } = arrived && card.is_public ? await meetupsAbout(supabase, card.id) : { data: null };
   const meetups = (meetupRows ?? []) as { id: string; title: string; starts_on: string; ends_on: string | null }[];
   // Reactions and comments, once it's out of the post (the database shows them to whoever sees the card)
   const canChat = arrived || lost;
