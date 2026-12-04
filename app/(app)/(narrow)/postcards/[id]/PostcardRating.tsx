@@ -8,6 +8,8 @@ import {
   MAX_SCORE,
   MIN_SCORE,
   SCORE_STEP,
+  STAMP_BONUS,
+  TOP_SCORE,
   formatPoints,
   formatScore,
   type CardScore,
@@ -17,7 +19,8 @@ import {
 import { removeRating, saveRating } from "./rating-actions";
 
 /**
- * Rating a postcard for the card mountain: 1 to 5 in half points on each criterion, with a slider. Nobody sees
+ * Rating a postcard for the card mountain: 1 to 5 in half points on each criterion, with a slider (the stamp
+ * is a bonus on top of the other two). Nobody sees
  * anyone else's scores: the card's averages only show once everyone who can rate
  * it has (the database keeps them back until then). Its sender can't rate it.
  */
@@ -32,7 +35,7 @@ export function PostcardRating({
   original,
 }: {
   cardId: string; // the card being rated: for a copy (twin), its original
-  handDelivered: boolean; // no stamp: it scores 0 there
+  handDelivered: boolean; // no stamp, so no stamp bonus
   mine: RatingRow | null;
   rated: number; // how many have rated it
   needed: number; // how many can (everyone in the group but its sender)
@@ -80,8 +83,7 @@ export function PostcardRating({
       },
     );
 
-  const yours = (key: (typeof CRITERIA)[number]["key"]) =>
-    key === "stamp" && handDelivered ? "0" : mine?.[key] != null ? formatPoints(Number(mine[key])) : "—";
+  const yours = (key: (typeof CRITERIA)[number]["key"]) => (mine?.[key] != null ? formatPoints(Number(mine[key])) : "—");
 
   return (
     <section className="card space-y-4" id="rating">
@@ -105,19 +107,17 @@ export function PostcardRating({
       {editing ? (
         <div className="space-y-4">
           <p className="text-sm text-ink-soft">
-            Just the card itself, {MIN_SCORE} to {MAX_SCORE} (half points too). Nobody sees what you gave: the card&apos;s score only shows once
-            everyone has rated it.
+            Just the card itself, {MIN_SCORE} to {MAX_SCORE} (half points too), higher is better. The stamp is a bonus on top,
+            worth up to +{STAMP_BONUS}. Nobody sees what you gave: the card&apos;s score only shows once everyone has rated it.
           </p>
           {CRITERIA.map((c) => (
             <fieldset key={c.key}>
               <legend className="text-sm">
-                <span className="font-medium">{c.label}</span> <span className="text-ink-soft">· {c.question}</span>
+                <span className="font-medium">{c.label}</span>
+                {c.key === "stamp" && <span className="text-ink-soft"> · bonus</span>}
               </legend>
               {c.key === "stamp" && handDelivered ? (
-                <p className="mt-2 text-sm text-ink-soft">
-                  <span className="font-display text-lg font-semibold text-ink">0</span> · handed over in person, so no
-                  stamp. Posted cards can score here.
-                </p>
+                <p className="mt-2 text-sm text-ink-soft">Handed over in person, so no stamp and no bonus.</p>
               ) : (
                 <div className="mt-2 flex items-center gap-3">
                   <input
@@ -162,27 +162,33 @@ export function PostcardRating({
             <div className="flex items-center gap-4">
               <span className="date-stamp shrink-0 !text-2xl tabular-nums">{formatScore(score.score)}</span>
               <dl className="grid flex-1 grid-cols-3 gap-2 text-sm">
-                {CRITERIA.map((c) => (
-                  <div key={c.key}>
-                    <dt className="text-ink-soft">{c.label}</dt>
-                    <dd className="font-medium tabular-nums">
-                      {formatScore(score.byCriterion[c.key])}
-                      {mine && <span className="ml-1 text-xs font-normal text-ink-soft">(you {yours(c.key)})</span>}
-                    </dd>
-                  </div>
-                ))}
+                {CRITERIA.map((c) => {
+                  const avg = score.byCriterion[c.key];
+                  return (
+                    <div key={c.key}>
+                      <dt className="text-ink-soft">{c.label}</dt>
+                      <dd className="font-medium tabular-nums">
+                        {avg === null ? "no stamp" : formatScore(avg)}
+                        {c.key === "stamp" && avg !== null && (
+                          <span className="ml-1 text-xs font-normal text-ink-soft">+{formatPoints(Math.round(score.bonus * 100) / 100)}</span>
+                        )}
+                        {mine && avg !== null && <span className="ml-1 text-xs font-normal text-ink-soft">(you {yours(c.key)})</span>}
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
             </div>
           ) : (
             mine && (
               <p className="text-sm">
-                You gave it {CRITERIA.map((c) => `${c.label.toLowerCase()} ${yours(c.key)}`).join(", ")}.
+                You gave it {toPick.map((c) => `${c.label.toLowerCase()} ${yours(c.key)}`).join(", ")}.
               </p>
             )
           )}
           <p className="text-sm text-ink-soft">
             {score
-              ? `Average of everyone's ratings (${score.count}), out of ${MAX_SCORE}. Now that it's out, ratings are locked.`
+              ? `Everyone's average for looks and originality, plus the stamp bonus (${score.count} ratings), out of ${TOP_SCORE}. Now that it's out, ratings are locked.`
               : rated === 0
                 ? "Nobody has rated it yet."
                 : `Rated by ${rated} of ${needed}. The score shows once everyone has, so nobody can tell who gave what. You can change yours until then.`}
