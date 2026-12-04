@@ -5,6 +5,7 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | The map's person filter gets a second "With:" pick for the cards between two people (#89) | To see the postcard story between two friends on its own |
 | 2026-12-04 | Ratings can be changed until a card's score is out, then they're locked (tie-break votes too) | Changing a rating after the score shows would move it and give away who changed it |
 | 2026-12-04 | Ratings in half points with a slider; cards on the same score go to a "which is better?" vote of the whole group | Whole numbers gave too many ties and too little room; with five voters a head-to-head can't end level |
 | 2026-12-04 | Lost cards aren't rated, for now | Talked over: they'd have photos (cards are photographed before posting), but it was left for later |

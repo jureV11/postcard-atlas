@@ -42,7 +42,8 @@ export type RouteRole = "out" | "in" | "other";
 /**
  * Everything the map and globe draw, derived from the cards and the selected
  * person. With a person selected, nothing is removed: their cards are tagged
- * "out"/"in" (highlighted) and everyone else's "other" (faded).
+ * "out"/"in" (highlighted) and everyone else's "other" (faded). With a second
+ * person too (#89), only the cards between those two are highlighted.
  */
 export function deriveAtlas(
   cards: MapCard[],
@@ -50,11 +51,13 @@ export function deriveAtlas(
   filterId: string | null,
   /** With a person selected: whether to highlight the cards they sent and/or received. */
   directions: { sent: boolean; received: boolean } = { sent: true, received: true },
+  /** Optionally a second person: only the cards between the two (sent = to them, received = from them). */
+  otherId: string | null = null,
 ) {
+  const sentBy = (c: MapCard) => c.sender_id === filterId && (!otherId || c.recipient_id === otherId);
+  const receivedBy = (c: MapCard) => c.recipient_id === filterId && (!otherId || c.sender_id === otherId);
   const involves = (c: MapCard) =>
-    !filterId ||
-    (directions.sent && c.sender_id === filterId) ||
-    (directions.received && c.recipient_id === filterId);
+    !filterId || (directions.sent && sentBy(c)) || (directions.received && receivedBy(c));
   const visibleCards = cards.filter(involves); // the selected person's cards (all cards if nobody's selected)
 
   // Received cards, plus the viewer's own cards in transit (they know where they sent them from).
@@ -69,14 +72,9 @@ export function deriveAtlas(
   if (filterId) {
     involvedMembers.add(filterId);
     for (const c of located) {
-      if (c.sender_id === filterId) sentCount++;
-      if (c.recipient_id === filterId) receivedCount++;
-      const role: RouteRole =
-        directions.sent && c.sender_id === filterId
-          ? "out"
-          : directions.received && c.recipient_id === filterId
-            ? "in"
-            : "other";
+      if (sentBy(c)) sentCount++;
+      if (receivedBy(c)) receivedCount++;
+      const role: RouteRole = directions.sent && sentBy(c) ? "out" : directions.received && receivedBy(c) ? "in" : "other";
       roles.set(c.id, role);
       if (role !== "other") {
         involvedMembers.add(c.sender_id);
