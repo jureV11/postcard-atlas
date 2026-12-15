@@ -47,6 +47,10 @@ Code in `components/Timeline.tsx`, `TimelineMap.tsx`, `TripMap.tsx`, `MeetupStat
   only lets a delivered, public card from your own group be linked. `meetups.postcard_id`
   keeps the first one, for a page still on the old version. The meetup page lists every
   linked card, and each card's page lists every meetup it's about.
+- **Postcard stamp** (#95): a meetup with postcards about it shows a small dashed ✉ stamp
+  next to who was there on its timeline card (with the number when there are several).
+  Only arrived, public cards count, so it never hints at a card still in the post. It isn't
+  a link of its own: the whole card opens the meetup page, which links to each postcard.
 - **Who was there** (#66): everyone who has been at a meetup, as avatar chips (most
   meetups first; scrolls sideways on its own on phones). Tap people to show only the
   meetups they were **all** at, on the line, in the search and on the map; with two or
