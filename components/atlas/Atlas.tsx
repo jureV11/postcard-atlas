@@ -145,21 +145,38 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
     flagRoutes,
   );
 
+  // With a "With:" pair picked, everything else goes, not just fades (#92): only the cards
+  // between the two, the towns those came from, and the two people's houses.
+  const { shownLocated, shownCities, shownMembers, shownHomes } = useMemo(() => {
+    if (!filterId || !otherId)
+      return { shownLocated: atlas.located, shownCities: atlas.cities, shownMembers: members, shownHomes: atlas.homes };
+    const pair = new Set([filterId, otherId]);
+    const inPair = (c: MapCard) => atlas.roles.get(c.id) !== "other";
+    return {
+      shownLocated: atlas.located.filter(inPair),
+      shownCities: atlas.cities
+        .map((c) => ({ ...c, cards: c.cards.filter(inPair) }))
+        .filter((c) => c.cards.length > 0),
+      shownMembers: members.filter((m) => pair.has(m.id)),
+      shownHomes: new Map([...atlas.homes].filter(([, m]) => pair.has(m.id))),
+    };
+  }, [atlas, members, filterId, otherId]);
+
   const oldHomesShown = filterId ? atlas.oldHomes.filter((o) => o.member.id === filterId) : [];
   const oldHomeCountriesShown = new Map([...atlas.oldHomeCountries].filter(([, m]) => m.id === filterId));
 
   const layerProps = {
-    cards: atlas.located,
-    cities: atlas.cities,
+    cards: shownLocated,
+    cities: shownCities,
     sentFrom: atlas.sentFrom,
-    homes: atlas.homes,
+    homes: shownHomes,
     // Old addresses only for the person you've picked — otherwise they crowd the map.
     oldHomes: oldHomesShown,
     oldHomeCountries: oldHomeCountriesShown,
     showNames: names,
     // Pulsing "on its way" rings only in the replay (history) — never live, no spoilers.
     awaiting: replay.active ? atlas.awaiting : undefined,
-    members,
+    members: shownMembers,
     membersById,
     filterId,
     roles: atlas.roles,
@@ -336,8 +353,8 @@ export function Atlas({ cards, members }: { cards: MapCard[]; members: MemberWit
             selection={selection}
             onSelect={setSelection}
             onClose={() => setSelection(null)}
-            cards={atlas.located}
-            cities={atlas.cities}
+            cards={shownLocated}
+            cities={shownCities}
             membersById={membersById}
           />
         )}

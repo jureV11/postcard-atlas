@@ -43,7 +43,8 @@ export type RouteRole = "out" | "in" | "other";
  * Everything the map and globe draw, derived from the cards and the selected
  * person. With a person selected, nothing is removed: their cards are tagged
  * "out"/"in" (highlighted) and everyone else's "other" (faded). With a second
- * person too (#89), only the cards between those two are highlighted.
+ * person too (#89), only the cards between those two are highlighted (and the map
+ * then hides the rest, #92: see Atlas.tsx).
  */
 export function deriveAtlas(
   cards: MapCard[],
