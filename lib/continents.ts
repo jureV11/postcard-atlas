@@ -37,6 +37,9 @@ const TERRITORIES: Record<string, string> = {
   WF: "Oceania", TK: "Oceania", PN: "Oceania", NF: "Oceania",
 };
 
+/** Alpha-2 codes of the territories above (not sovereign states). */
+export const TERRITORY_CODES = Object.keys(TERRITORIES);
+
 export function continentOf(alpha2: string): string | null {
   const code = alpha2.toUpperCase();
   for (const c of CONTINENTS) if (c.codes.has(code)) return c.name;

@@ -33,6 +33,9 @@ data shaping in `lib/atlas.ts`.
   rides on routes. A dot where each card landed, in the sender's colour.
 - Homes: the current address of each member, as a dot or a little house with their photo.
 - Countries cards were sent from, hatched on the flat map.
+- On the flat map, a country too small to see at world zoom (an island, a microstate) that
+  is someone's home or sent a card gets a circle. Territories (Gibraltar, Guadeloupe…, the
+  list in `lib/continents.ts`) never do: a circle made them look like countries (#93).
 - **Old addresses** only for the person picked in the filter, otherwise they crowd the map.
   An old address shows only once a delivered card went there.
 - Lost cards: a dashed route that stops part-way, with the sinking or puzzled bird.
@@ -43,7 +46,8 @@ data shaping in `lib/atlas.ts`.
   rest faded, with "Sent by / Received by" tick boxes and counts. Never both off.
   A "With:" row then narrows it to the cards between them and one other person (#89):
   the tick boxes become "Sent to / Received from" that person. Picking someone new starts
-  again from "Anyone".
+  again from "Anyone". With a "With:" pick, everything else is hidden, not faded (#92):
+  only the cards between the two, the towns they came from and the two people's houses.
 - **Map options** panel: Routes, Flag colours, Names, Houses, Colourful map. Defaults
   (since 29 Oct 2026): plain map, routes on, names on, dots for homes, flag colours on.
 - **Replay**: the group's whole history in real travel time (1 day, 1 week or 1 month per

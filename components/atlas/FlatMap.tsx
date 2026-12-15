@@ -7,7 +7,8 @@ import "d3-transition";
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
 import type { FeatureCollection } from "geojson";
 import type { CityGroup, LocatedMapCard, OldHome, RouteRole, Selection } from "@/lib/atlas";
-import { countryKeyFromFeature } from "@/lib/countries";
+import { TERRITORY_CODES } from "@/lib/continents";
+import { countryKeyFromAlpha2, countryKeyFromFeature } from "@/lib/countries";
 import { PLAIN, type MapStyle } from "@/lib/mapStyle";
 import { destinationOf, type MemberWithAvatar } from "@/lib/types";
 import { loadGlobeWorld, loadWorld, type Country } from "@/lib/world";
@@ -20,6 +21,8 @@ const HOME_R = 9; // screen px, roughly a home marker's half-height
 const HOUSE_SCALE = 0.95; // house marker size (1 = 22px tall)
 const CITY_R = 3.5;
 const SMALL_COUNTRY_PX2 = 60; // countries smaller than this on screen get a highlight circle
+// Territories (Gibraltar, Guadeloupe…) never get one: the circle read as a country (#93).
+const TERRITORY_KEYS = new Set(TERRITORY_CODES.map(countryKeyFromAlpha2));
 // Zoomed out, the lighter (globe) outlines are drawn: they differ from the full ones by
 // less than a pixel there and are far quicker to redraw while dragging. Full detail up close.
 const DETAIL_ZOOM = 6;
@@ -474,9 +477,9 @@ export function FlatMap({
 
             {countryLayer}
 
-            {/* Tiny countries (islands, microstates) get a circle so they're visible at world zoom */}
+            {/* Tiny countries (islands, microstates) get a circle so they're visible at world zoom; territories don't */}
             {countryPaths.map((c) => {
-              if (!c.key || c.area * k * k > SMALL_COUNTRY_PX2) return null;
+              if (!c.key || c.area * k * k > SMALL_COUNTRY_PX2 || TERRITORY_KEYS.has(c.key)) return null;
               const home = homes.get(c.key) ?? oldHomeCountries?.get(c.key);
               const sent = sentFrom.has(c.key);
               if (!home && !sent) return null;
