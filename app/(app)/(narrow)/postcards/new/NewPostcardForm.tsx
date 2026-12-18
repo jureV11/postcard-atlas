@@ -26,7 +26,7 @@ export function NewPostcardForm({
   initialTo?: string; // picked already, e.g. from "you owe them a card"
 }) {
   const router = useRouter();
-  // Several recipients = one card each, same trip (revealed together once all arrive).
+  // Several recipients = one card each, same city (revealed together once all arrive).
   const [recipientIds, setRecipientIds] = useState<string[]>(
     initialTo ? [initialTo] : recipients.length === 1 ? [recipients[0].id] : [],
   );

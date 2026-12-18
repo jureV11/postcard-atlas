@@ -15,10 +15,11 @@ A card is visible to a member of its group when **any** of these is true
 | Its recipient | Once they've marked it arrived (`status = 'received'`) |
 | Everyone in the group | Once it's **public**: `postcard_is_public()` |
 
-**Public** (`postcard_is_public`, latest in `0015_lost_postcards.sql`): the card is arrived or
-lost, **and** no other card from the same sender posted within 10 days of it is still in
-the post. That's the *trip rule*: cards from one trip are revealed together, once the last
-one is in. Until then an arrived card is seen only by its sender and its recipient.
+**Public** (`postcard_is_public`, latest in `0033_reveal_by_city.sql`): the card is arrived or
+lost, **and** no other card from the same sender **and the same city**, posted within 10 days
+of it, is still in the post. That's the *city rule*: those cards are revealed together, once
+the last one is in. Cards from other cities don't wait for each other. "Same city" means the
+same country and the same name, or within about 5 km (one place can have two names). Until then an arrived card is seen only by its sender and its recipient.
 
 What this means in practice:
 
@@ -44,7 +45,7 @@ Each must use the same rule, never a looser one:
   post (arrived or lost). A card in the post can't be reacted to or commented on.
   Comment notifications only go to people who can see the card.
 - **Ratings** (`0029`): only cards that have arrived and are public can be rated, so a
-  card in the post or a trip still being revealed never shows up. Nobody can read
+  card in the post or one still waiting for others from its city never shows up. Nobody can read
   anyone else's rating; a card's averages only come out once everyone who can rate it
   has (`postcard_rating_board`). Tie-break votes (`0030`) work the same way: only your
   own are readable, and a pair's tally only comes out once everyone has voted. Twin links (`postcard_twin_links`) only show when both

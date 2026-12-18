@@ -112,7 +112,7 @@ export default async function PostcardsPage({ searchParams }: { searchParams: Pr
           <div className="card text-center text-ink-soft">
             <p>No postcards have been revealed yet.</p>
             <p className="mt-1 text-sm">
-              Cards from a trip are revealed to everyone once every one of them has arrived.
+              Cards sent from the same city around the same time are revealed to everyone once they&apos;ve all arrived.
             </p>
           </div>
         ) : (

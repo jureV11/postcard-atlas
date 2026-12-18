@@ -125,7 +125,7 @@ export async function setPostcardPhotos(id: string, frontPath: string | null, ba
   return {};
 }
 
-/** Sender only: it never arrived. Goes public like an arrived card (same trip rule). */
+/** Sender only: it never arrived. Goes public like an arrived card (same city rule). */
 /** Also changes the "gave up on" date of a card that's already lost. */
 export async function markLost(id: string, lostOn?: string | null): Promise<Result> {
   const supabase = await createClient();

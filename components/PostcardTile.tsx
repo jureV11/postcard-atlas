@@ -67,7 +67,7 @@ export function PostcardTile({
         {card.status === "received" && !card.is_public && (
           <span
             className="absolute inset-x-2 bottom-2 rounded-full bg-ink/75 px-2 py-0.5 text-center text-[11px] font-medium text-paper"
-            title="The rest of this trip's postcards haven't all arrived yet"
+            title={`The other postcards from ${card.from_city} haven't all arrived yet`}
           >
             Only you can see this for now
           </span>

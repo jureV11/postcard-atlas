@@ -9,8 +9,8 @@ export type ReviewMeetup = Pick<Meetup, "id" | "title" | "starts_on" | "ends_on"
 
 /**
  * Only cards everyone can see count: arrived and public, the same ones as the
- * leaderboard. Nothing still in the post, and nothing held back until the rest
- * of its trip arrives, so the review is the same for everyone and spoils nothing.
+ * leaderboard. Nothing still in the post, and nothing held back until the
+ * others from its city arrive, so the review is the same for everyone and spoils nothing.
  */
 const counted = (cards: Postcard[]) => cards.filter((c) => c.status === "received" && c.is_public).filter(isLocated);
 

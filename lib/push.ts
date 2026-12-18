@@ -52,7 +52,7 @@ export async function notifyMembers(supabase: PostgrestClient, memberIds: string
 
 /**
  * After a card is marked received: tell its sender it arrived, and if that made
- * it public (it and its trip are all in), tell everyone else something new is up.
+ * it public (it and the others from its city are all in), tell everyone else something new is up.
  * Nothing is ever sent about a card that's still on its way.
  */
 export async function notifyCardArrived(supabase: PostgrestClient, cardId: string): Promise<void> {

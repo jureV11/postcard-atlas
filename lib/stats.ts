@@ -120,7 +120,7 @@ export type GroupStats = {
 
 /**
  * Whole-group totals for the Postcards tab. Delivered, public cards only — no
- * cards in transit, and none held back until the rest of their trip arrives, so
+ * cards in transit, and none held back until the others from their city arrive, so
  * these numbers never hint at a surprise.
  */
 export function groupStats(cards: Postcard[], members: Member[]): GroupStats {
