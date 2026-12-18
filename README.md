@@ -6,7 +6,7 @@ It's built for one small group, but anyone can run their own copy. Ideas, bug re
 
 ## What it does
 
-- **Surprise mode.** A card stays invisible to everyone but its sender while it's in the post. Cards from the same trip are revealed together once they've all arrived.
+- **Surprise mode.** A card stays invisible to everyone but its sender while it's in the post. Cards sent from the same city around the same time are revealed together once they've all arrived.
 - **Map and globe.** A flat map and a 3D globe show every delivered card as a route coloured like the origin country's flag. Each person has a house pin with their photo. Pick a person to see what they sent (solid lines) and received (dotted).
 - **Replay.** Watch the group's whole postcard history play out in real travel time: 1 day, 1 week or 1 month per second, with a timeline you can drag.
 - **Leaderboard.** Most countries, most kilometres travelled, and a *nicheness* score for the most off-the-beaten-path card. Tap a score to see how it was worked out.

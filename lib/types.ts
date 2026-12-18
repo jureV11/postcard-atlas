@@ -56,8 +56,8 @@ export type Postcard = {
   has_back: boolean;
   has_message: boolean;
   /**
-   * Arrived, and so has every other card from the same trip (same sender, posted
-   * within 10 days). Only public cards count in stats and are seen by everyone.
+   * Arrived, and so has every other card from the same sender and city
+   * posted within 10 days. Only public cards count in stats and are seen by everyone.
    */
   is_public: boolean;
   /** The recipient's address this card was sent to (null only before migration 0012). */

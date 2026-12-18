@@ -174,7 +174,7 @@ export default async function PostcardPage({
       {arrived && !card.is_public && (
         <p className="rounded-xl bg-paper-deep px-4 py-3 text-sm">
           <strong>Only {isSender ? `you and ${recipient?.display_name}` : `you and ${sender?.display_name}`} can see this for now.</strong>{" "}
-          {isSender ? "Your" : `${sender?.display_name}'s`} other postcards from the same trip haven&apos;t all arrived yet — the
+          {isSender ? "Your" : `${sender?.display_name}'s`} other postcards from {card.from_city} haven&apos;t all arrived yet — the
           moment the last one lands, they&apos;re all revealed to everyone.
         </p>
       )}

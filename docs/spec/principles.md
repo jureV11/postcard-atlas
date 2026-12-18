@@ -12,8 +12,8 @@ others can run their own copy, but every choice is made for this one group first
 ## The rules
 
 1. **Surprises stay surprises.** A card in the post is invisible to everyone but its sender:
-   not who sent it, not where from, not even that it exists. Cards from the same trip are
-   revealed together. Nothing may leak this: not the map, stats, counts, notifications,
+   not who sent it, not where from, not even that it exists. Cards sent from the same
+   city within 10 days are revealed together. Nothing may leak this: not the map, stats, counts, notifications,
    comments, achievements or "cards owed". Details and enforcement: [privacy.md](privacy.md).
 
 2. **One rule for what counts.** Stats, the leaderboard, achievements, nicheness, the year

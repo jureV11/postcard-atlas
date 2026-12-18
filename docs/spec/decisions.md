@@ -5,6 +5,7 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-18 | Arrived cards only wait for the sender's other cards from the same city (within 10 days), not the whole trip (`0033`) | One slow card from another city kept arrived cards off the map. The trade-off: the first card to arrive can give away a trip while cards from its other cities are still in the post. The 10 days stay, so a new card doesn't hide old ones from the same city |
 | 2026-12-15 | With a "With:" pair picked, the map hides the other cards and houses instead of fading them (#92); with one person picked they still fade | Faded routes and other people's houses made the story between two friends confusing. With one person, the rest still gives useful context |
 | 2026-12-15 | Territories don't get the "tiny country" circle on the flat map (#93) | The circle made a territory look like a country of its own |
 | 2026-12-04 | Timeline cards show a ✉ stamp for linked postcards, not a separate link (#95) | You can see which meetups have a card without opening them; a second tap target that small inside a tappable card is easy to miss or hit by accident on a phone |

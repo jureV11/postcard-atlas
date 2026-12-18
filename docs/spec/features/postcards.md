@@ -14,8 +14,8 @@ what each person can do.
 3. **Arrived**: the recipient uses "A postcard arrived!" (`/postcards/arrived`), matches it
    by sender and country, photographs front and back, and gives the arrival date, or ticks
    "I don't know when it arrived". The sender gets "Your postcard arrived".
-4. **Public**: once the rest of its trip is in (the 10-day trip rule), everyone sees it on the
-   map and in stats, and the group gets "New postcard on the map".
+4. **Public**: once the sender's other cards from that city are in (the city rule, see
+   [privacy.md](../privacy.md)), everyone sees it on the map and in stats, and the group gets "New postcard on the map".
 
 ## Rules
 
@@ -29,7 +29,7 @@ what each person can do.
 - **Lost in the post** (`0015`): only the sender can mark a card lost, or log an old one as
   "It never arrived". They give a "Gave up on" date (today by default, or one tap for
   100 days after sending; not before it was sent, not in the future) and can change it
-  later. A lost card goes public under the same trip rule and shows as a route that stops
+  later. A lost card goes public under the same city rule and shows as a route that stops
   part-way: a bird sinking at sea, or puzzled with a "?" over land. Lost cards **don't
   count in stats**. If it turns up, the recipient's usual arrival flow still finds it, or
   the sender can undo.
@@ -56,7 +56,7 @@ what each person can do.
 - A new comment goes to the inbox and phones of the card's sender, its recipient and
   earlier commenters, only those still in the group who can see the card, and never to
   the person writing.
-- While a card has arrived but its trip isn't public yet, the page warns that comments
+- While a card has arrived but isn't public yet, the page warns that comments
   will be visible to everyone once it is.
 - Code: `lib/postcardChat.ts`, `app/(app)/(narrow)/postcards/[id]/PostcardChat.tsx` and
   `chat-actions.ts`.
