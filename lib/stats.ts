@@ -139,7 +139,9 @@ export function groupStats(cards: Postcard[], members: Member[]): GroupStats {
     timed.push({ card, km, days, kmPerDay: km / days });
   }
 
-  const byPace = [...timed].sort((a, b) => b.kmPerDay - a.kmPerDay);
+  // A card posted from another country than it's from counts its km and days, but they
+  // aren't the same journey, so it can't be the fastest or slowest.
+  const byPace = timed.filter((t) => !t.card.posted_elsewhere).sort((a, b) => b.kmPerDay - a.kmPerDay);
   return {
     delivered: delivered.length,
     totalKm,

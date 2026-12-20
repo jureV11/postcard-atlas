@@ -10,7 +10,8 @@ import { todayLocal } from "@/lib/dates";
 import type { City } from "@/lib/geo";
 import type { Address, LocatedPostcard, MemberWithAvatar } from "@/lib/types";
 import { HandDeliveredField } from "@/components/HandDeliveredField";
-import { setHandDelivered, updatePostcard } from "../../actions";
+import { PostedElsewhereField } from "@/components/PostedElsewhereField";
+import { setHandDelivered, setPostedElsewhere, updatePostcard } from "../../actions";
 
 export function SenderEditForm({
   card,
@@ -42,6 +43,7 @@ export function SenderEditForm({
   const [message, setMessage] = useState(card.message ?? "");
   const [note, setNote] = useState(card.note ?? "");
   const [handDelivered, setHandDeliveredState] = useState(!!card.hand_delivered);
+  const [postedElsewhere, setPostedElsewhereState] = useState(!!card.posted_elsewhere);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,6 +66,14 @@ export function SenderEditForm({
       if (r.error) {
         setBusy(false);
         return setError(`Saved, but "hand delivered" didn't change: ${r.error}`);
+      }
+    }
+    const elsewhere = postedElsewhere && !handDelivered; // handed over in person: never posted
+    if (elsewhere !== !!card.posted_elsewhere) {
+      const r = await setPostedElsewhere(card.id, elsewhere);
+      if (r.error) {
+        setBusy(false);
+        return setError(`Saved, but "sent from a different country" didn't change: ${r.error}`);
       }
     }
     if (effectiveAddressId && effectiveAddressId !== card.recipient_address_id) {
@@ -107,7 +117,7 @@ export function SenderEditForm({
         )}
         <div>
           <label className="label" htmlFor="fromCity">
-            Sent from
+            {postedElsewhere && !handDelivered ? "Card is from" : "Sent from"}
           </label>
           <CitySearch id="fromCity" value={from} onChange={setFrom} placeholder="Which city did you send it from?" />
         </div>
@@ -125,6 +135,9 @@ export function SenderEditForm({
             required
           />
           {card.status !== "lost" && <HandDeliveredField checked={handDelivered} onChange={setHandDeliveredState} />}
+          {card.status !== "lost" && !handDelivered && (
+            <PostedElsewhereField checked={postedElsewhere} onChange={setPostedElsewhereState} />
+          )}
         </div>
       </section>
 

@@ -237,6 +237,7 @@ export default async function PostcardPage({
               : card.received_on
                 ? `Took ${travelDays} days to arrive.`
                 : `${travelDays} days in transit so far.`}
+            {card.posted_elsewhere && !card.hand_delivered && " Posted from a different country than it's from."}
           </p>
         )}
       </section>

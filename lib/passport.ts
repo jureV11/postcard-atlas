@@ -16,6 +16,8 @@ export type Passport = {
   totalKm: number;
   countries: number;
   towns: number;
+  /** Days in the post, all cards added up and on average. Cards without an arrival date or handed over in person are left out. */
+  totalDays: number | null;
   avgDays: number | null;
   members: number;
   longest: Journey | null;
@@ -50,6 +52,8 @@ export function groupPassport(cards: Postcard[], members: Member[], today = new 
       days.push(Math.max(1, Math.round((Date.parse(card.received_on) - Date.parse(card.sent_on)) / 86_400_000)));
   }
 
+  const totalDays = days.reduce((t, d) => t + d, 0);
+
   // Delivered cards by the year they were posted, from the group's first one to
   // this year: the chart (and its average) grows a year at a time.
   const thisYear = today.getUTCFullYear();
@@ -76,7 +80,8 @@ export function groupPassport(cards: Postcard[], members: Member[], today = new 
     totalKm,
     countries: new Set(delivered.map((c) => c.from_country_code)).size,
     towns: new Set(delivered.map(cityKey)).size,
-    avgDays: days.length ? days.reduce((t, d) => t + d, 0) / days.length : null,
+    totalDays: days.length ? totalDays : null,
+    avgDays: days.length ? totalDays / days.length : null,
     members: members.filter((m) => !m.left_at).length, // current members
     longest,
     shortest: shortest && longest && shortest.card.id !== longest.card.id ? shortest : null,

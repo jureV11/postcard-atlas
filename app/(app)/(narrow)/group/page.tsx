@@ -11,7 +11,8 @@ import { signAvatarUrls } from "@/lib/storage";
 import type { Group, Member, MemberWithAvatar } from "@/lib/types";
 import { LeaveGroupButton } from "./LeaveGroupButton";
 
-export default async function GroupHome() {
+export default async function GroupHome({ searchParams }: { searchParams: Promise<{ achievement?: string }> }) {
+  const { achievement } = await searchParams; // from an inbox message: the one to highlight
   const { supabase, member } = await requireMember();
 
   const [{ data: group }, { data: memberRows }, { postcards }] = await Promise.all([
@@ -38,7 +39,7 @@ export default async function GroupHome() {
 
       <InviteCard code={g.invite_code} groupName={g.name} />
 
-      <Achievements title="Group achievements" items={groupAchievements(postcards, everyone)} />
+      <Achievements title="Group achievements" items={groupAchievements(postcards, everyone)} highlight={achievement} />
 
       <section>
         <h2 className="mb-3 font-display text-xl font-semibold">Members</h2>

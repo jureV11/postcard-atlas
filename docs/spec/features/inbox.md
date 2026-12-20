@@ -10,6 +10,7 @@ Table `inbox_messages` (`0020`), message kinds: `arrived`, `achievement`, `meetu
 | `arrived` | The card's sender | The recipient marks it arrived |
 | `meetup` | Each person added to a meetup | Someone adds them |
 | `achievement` | You | You unlock an achievement (recorded on page load) |
+| `achievement` | Everyone still in the group | The group earns one together (`0034`, recorded on the next page load by anyone) |
 | `comment` | The card's sender, recipient and earlier commenters who can see it | A new comment, never to its writer |
 | `rating` | The card's sender | Everyone has rated their card (with its score) |
 | `tiebreak` | Everyone still in the group | A newly finished card lands on the same score as another finished card; links to the mountain |
@@ -22,6 +23,7 @@ Table `inbox_messages` (`0020`), message kinds: `arrived`, `achievement`, `meetu
 - A message about a meetup or card deleted since stays in the inbox with a note,
   instead of "page not found".
 - Achievement messages open the profile with achievements unfolded and the new one highlighted.
+  Group ones ("Group achievement: …") open the Group page with it highlighted.
 - When adding a kind: replace the `inbox_messages` kind check in a new migration (drop any
   check that limits `kind`, whatever its name, then add the full list), and teach the
   inbox page its icon and link.
@@ -41,5 +43,6 @@ Table `inbox_messages` (`0020`), message kinds: `arrived`, `achievement`, `meetu
 | 🗺️ New postcard on the map | Everyone else still in the group, only when the card is public |
 | 💬 New comment | Same people as the `comment` inbox message |
 | Added to a meetup | Each person added |
+| 🎉 Group achievement unlocked! | Everyone still in the group |
 
 **Never anything about a card still in the post.**

@@ -41,6 +41,13 @@ what each person can do.
   arrival form says the date doesn't have to be today. The card page shows "Written" and
   "Handed over". The arrival form can't say it was by hand before it's revealed, because
   the match only returns the card's date.
+- **Sent from a different country** (`0035`): the sender ticks it when the card is from one
+  place but was posted in another (often back home). The "from" place stays where the card
+  is from, so the map, countries, nicheness and km don't change, and the date is the day it
+  was posted. Its km and days count in every total, average and achievement, but it can't be
+  the fastest or slowest card: the km and days aren't the same journey.
+  The recipient still matches it by the country the card is from. It can't be combined with
+  hand delivered, and it can be ticked on cards that already arrived.
 - **Arrival date unknown** (`0016`): the card counts as delivered everywhere, but is left
   out of anything about timing (average days, fastest/slowest, replay, charts). No date is
   made up.

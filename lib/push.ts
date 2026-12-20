@@ -91,3 +91,17 @@ export async function notifyCardArrived(supabase: PostgrestClient, cardId: strin
     });
   }
 }
+
+/** Tell everyone in the group about achievements they just earned together. */
+export async function notifyGroupAchievements(
+  supabase: PostgrestClient,
+  memberIds: string[],
+  earned: { id: string; name: string }[],
+): Promise<void> {
+  await notifyMembers(supabase, memberIds, {
+    title: earned.length === 1 ? "🎉 Group achievement unlocked!" : "🎉 Group achievements unlocked!",
+    body: `We earned ${earned.map((a) => `"${a.name}"`).join(" and ")} together.`,
+    url: `/group?achievement=${earned[0].id}#unlocked`,
+    tag: `group-achievement-${earned[0].id}`,
+  });
+}

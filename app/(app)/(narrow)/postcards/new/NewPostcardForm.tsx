@@ -13,7 +13,8 @@ import type { City } from "@/lib/geo";
 import type { Address, MemberWithAvatar } from "@/lib/types";
 import { LostDateField } from "@/components/LostDateField";
 import { HandDeliveredField } from "@/components/HandDeliveredField";
-import { logPostcard, markLost, setHandDelivered } from "../actions";
+import { PostedElsewhereField } from "@/components/PostedElsewhereField";
+import { logPostcard, markLost, setHandDelivered, setPostedElsewhere } from "../actions";
 
 // No photos here on purpose: the recipient photographs the card when it arrives.
 export function NewPostcardForm({
@@ -41,6 +42,7 @@ export function NewPostcardForm({
   const [neverArrived, setNeverArrived] = useState(false); // logging an old card that got lost
   const [lostOn, setLostOn] = useState("");
   const [handDelivered, setHandDeliveredState] = useState(false);
+  const [postedElsewhere, setPostedElsewhereState] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +76,13 @@ export function NewPostcardForm({
         if (r.error) {
           setStatus(null);
           return setError(`Saved, but couldn't mark it hand delivered: ${r.error} — you can do that by editing it.`);
+        }
+      }
+      if (postedElsewhere) {
+        const r = await setPostedElsewhere(id, true);
+        if (r.error) {
+          setStatus(null);
+          return setError(`Saved, but couldn't mark it as sent from a different country: ${r.error} — you can do that by editing it.`);
         }
       }
       if (neverArrived) {
@@ -143,7 +152,7 @@ export function NewPostcardForm({
         )}
         <div>
           <label className="label" htmlFor="fromCity">
-            Sent from
+            {postedElsewhere ? "Card is from" : "Sent from"}
           </label>
           <CitySearch id="fromCity" value={from} onChange={setFrom} placeholder="Which city are you in?" />
         </div>
@@ -165,8 +174,10 @@ export function NewPostcardForm({
             onChange={(v) => {
               setHandDeliveredState(v);
               if (v) setNeverArrived(false); // handed over, so it can't be lost in the post
+              if (v) setPostedElsewhereState(false); // or posted anywhere
             }}
           />
+          {!handDelivered && <PostedElsewhereField checked={postedElsewhere} onChange={setPostedElsewhereState} />}
         </div>
       </section>
 
