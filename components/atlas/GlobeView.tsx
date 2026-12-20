@@ -341,128 +341,132 @@ export default function GlobeView({
         </div>
       )}
       {size && (
-        <Globe
-          ref={globeRef}
-          width={size.w}
-          height={size.h}
-          backgroundColor="rgba(0,0,0,0)"
-          globeMaterial={material}
-          showGraticules
-          atmosphereColor="#e8d6b4"
-          atmosphereAltitude={0.14}
-          onGlobeReady={() => setReady(true)}
-          onZoom={(pov) => {
-            setZoomedIn(pov.altitude < 0.75);
-            setStrokeScale(Math.min(1, Math.max(0.15, Math.round((pov.altitude / 1.7) * 20) / 20)));
-          }}
-          onGlobeClick={() => onSelect(null)}
-          // Countries
-          polygonsData={world}
-          polygonCapColor={capColor}
-          polygonSideColor={SIDE}
-          // Country surfaces follow the globe's curve closely (every 1.5°), so they
-          // can sit just above the sea without the sea showing through big countries.
-          // Small countries are drawn flat instead, and bigger ones get extra border
-          // points, so the colour matches the white border line (see lib/globeShapes).
-          polygonGeoJsonGeometry={CAP_GEOMETRY}
-          polygonCapCurvatureResolution={capResolution}
-          polygonStrokeColor={STROKE}
-          // Countries sit a hair above the sea (they'd look like floating slabs when
-          // zoomed in), and flatten further the closer you get.
-          polygonAltitude={landAltitude}
-          polygonsTransitionDuration={0}
-          onPolygonClick={() => onSelect(null)}
-          // Postcards
-          arcsData={showArcs ? arcs : []}
-          arcColor={(d: object) => {
-            const a = d as ArcDatum;
-            if (a.kind === "comet") return ["rgba(255,255,255,0)", "rgba(255,255,255,0.95)"];
-            if (a.lost) return withAlpha(INK, a.role === "other" ? 0.12 : 0.5);
-            const alpha = a.role === "other" ? 0.15 : 1;
-            // Flag routes: the origin flag's colours blend along the arc.
-            const flag = routeColors?.get(a.card.from_country_code.toLowerCase());
-            if (flag) return flag.length === 1 ? withAlpha(flag[0], alpha) : flag.map((c) => withAlpha(c, alpha));
-            return withAlpha(a.color, alpha);
-          }}
-          arcStroke={(d) => {
-            const a = d as ArcDatum;
-            const selected = a.card.id === selectedCardId;
-            const base =
-              a.kind === "comet"
-                ? 0.45
-                : selected
-                  ? 0.8
-                  : a.role === "out" || a.role === "in"
-                    ? 0.6
-                    : a.role === "other"
-                      ? 0.2
-                      : 0.35;
-            return base * strokeScale;
-          }}
-          arcAltitudeAutoScale={0.4}
-          // Start and end just above the land, so routes don't dip under a country
-          arcStartAltitude={0.0045 * lift}
-          arcEndAltitude={0.0045 * lift}
-          // A small dot where each card landed
-          pointsData={showArcs ? landings : []}
-          pointLat="lat"
-          pointLng="lng"
-          pointColor="color"
-          pointAltitude={0.005 * lift}
-          pointRadius={Math.max(0.05, 0.32 * strokeScale)}
-          pointsMerge={false}
-          pointsTransitionDuration={0}
-          // Received-by-the-selected-person routes are dotted; in transit stays dashed.
-          arcDashLength={(d) => {
-            const a = d as ArcDatum;
-            if (a.kind === "comet") return 0.2;
-            if (a.role === "in" || a.lost) return 0.012;
-            return a.card.status === "in_transit" ? 0.05 : 1;
-          }}
-          arcDashGap={(d) => {
-            const a = d as ArcDatum;
-            if (a.kind === "comet") return 1.4;
-            if (a.role === "in" || a.lost) return 0.03;
-            return a.card.status === "in_transit" ? 0.035 : 0;
-          }}
-          arcDashInitialGap={(d) => ((d as ArcDatum).kind === "comet" ? (d as ArcDatum).offset : 0)}
-          arcDashAnimateTime={(d) => {
-            const a = d as ArcDatum;
-            if (a.kind === "comet") return 3200;
-            if (a.role === "in" || a.lost) return 0;
-            return a.card.status === "in_transit" ? 5000 : 0;
-          }}
-          arcsTransitionDuration={600}
-          arcLabel={(d) => {
-            const a = d as ArcDatum;
-            const s = membersById.get(a.card.sender_id)?.display_name ?? "?";
-            const r = membersById.get(a.card.recipient_id)?.display_name ?? "?";
-            return tooltip(`${escapeHtml(s)} → ${escapeHtml(r)}${a.card.status === "in_transit" ? " · in transit" : a.lost ? " · lost in the post" : ""}`);
-          }}
-          onArcClick={(d) => onSelect({ kind: "card", id: (d as ArcDatum).card.id })}
-          // Pins: HTML markers keep a constant, tappable size at any zoom
-          htmlElementsData={points}
-          htmlLat="lat"
-          htmlLng="lng"
-          // On the land like the dots and city names (higher, they drift as the globe turns)
-          htmlAltitude={0.0055 * lift}
-          htmlElement={makePin}
-          htmlElementVisibilityModifier={(el, visible) => {
-            // Hide (and make unclickable) pins on the far side of the globe
-            el.style.opacity = visible ? (el.dataset.dim ? "0.4" : "1") : "0";
-            el.style.pointerEvents = visible ? "auto" : "none";
-          }}
-          htmlTransitionDuration={0}
-          // "Incoming" rings
-          ringsData={rings}
-          ringColor={(d: object) => {
-            const c = (d as { color: string }).color;
-            return (t: number) => withAlpha(c, 1 - t);
-          }}
-          ringMaxRadius={3.5}
-          ringPropagationSpeed={1.6}
-          ringRepeatPeriod={1400}
-        />
+        // Its own layer: the globe gives every pin a z-index that grows with the number of
+        // pins, so without this the flags end up on top of the postcard panel and the buttons
+        <div className="absolute inset-0 isolate">
+          <Globe
+            ref={globeRef}
+            width={size.w}
+            height={size.h}
+            backgroundColor="rgba(0,0,0,0)"
+            globeMaterial={material}
+            showGraticules
+            atmosphereColor="#e8d6b4"
+            atmosphereAltitude={0.14}
+            onGlobeReady={() => setReady(true)}
+            onZoom={(pov) => {
+              setZoomedIn(pov.altitude < 0.75);
+              setStrokeScale(Math.min(1, Math.max(0.15, Math.round((pov.altitude / 1.7) * 20) / 20)));
+            }}
+            onGlobeClick={() => onSelect(null)}
+            // Countries
+            polygonsData={world}
+            polygonCapColor={capColor}
+            polygonSideColor={SIDE}
+            // Country surfaces follow the globe's curve closely (every 1.5°), so they
+            // can sit just above the sea without the sea showing through big countries.
+            // Small countries are drawn flat instead, and bigger ones get extra border
+            // points, so the colour matches the white border line (see lib/globeShapes).
+            polygonGeoJsonGeometry={CAP_GEOMETRY}
+            polygonCapCurvatureResolution={capResolution}
+            polygonStrokeColor={STROKE}
+            // Countries sit a hair above the sea (they'd look like floating slabs when
+            // zoomed in), and flatten further the closer you get.
+            polygonAltitude={landAltitude}
+            polygonsTransitionDuration={0}
+            onPolygonClick={() => onSelect(null)}
+            // Postcards
+            arcsData={showArcs ? arcs : []}
+            arcColor={(d: object) => {
+              const a = d as ArcDatum;
+              if (a.kind === "comet") return ["rgba(255,255,255,0)", "rgba(255,255,255,0.95)"];
+              if (a.lost) return withAlpha(INK, a.role === "other" ? 0.12 : 0.5);
+              const alpha = a.role === "other" ? 0.15 : 1;
+              // Flag routes: the origin flag's colours blend along the arc.
+              const flag = routeColors?.get(a.card.from_country_code.toLowerCase());
+              if (flag) return flag.length === 1 ? withAlpha(flag[0], alpha) : flag.map((c) => withAlpha(c, alpha));
+              return withAlpha(a.color, alpha);
+            }}
+            arcStroke={(d) => {
+              const a = d as ArcDatum;
+              const selected = a.card.id === selectedCardId;
+              const base =
+                a.kind === "comet"
+                  ? 0.45
+                  : selected
+                    ? 0.8
+                    : a.role === "out" || a.role === "in"
+                      ? 0.6
+                      : a.role === "other"
+                        ? 0.2
+                        : 0.35;
+              return base * strokeScale;
+            }}
+            arcAltitudeAutoScale={0.4}
+            // Start and end just above the land, so routes don't dip under a country
+            arcStartAltitude={0.0045 * lift}
+            arcEndAltitude={0.0045 * lift}
+            // A small dot where each card landed
+            pointsData={showArcs ? landings : []}
+            pointLat="lat"
+            pointLng="lng"
+            pointColor="color"
+            pointAltitude={0.005 * lift}
+            pointRadius={Math.max(0.05, 0.32 * strokeScale)}
+            pointsMerge={false}
+            pointsTransitionDuration={0}
+            // Received-by-the-selected-person routes are dotted; in transit stays dashed.
+            arcDashLength={(d) => {
+              const a = d as ArcDatum;
+              if (a.kind === "comet") return 0.2;
+              if (a.role === "in" || a.lost) return 0.012;
+              return a.card.status === "in_transit" ? 0.05 : 1;
+            }}
+            arcDashGap={(d) => {
+              const a = d as ArcDatum;
+              if (a.kind === "comet") return 1.4;
+              if (a.role === "in" || a.lost) return 0.03;
+              return a.card.status === "in_transit" ? 0.035 : 0;
+            }}
+            arcDashInitialGap={(d) => ((d as ArcDatum).kind === "comet" ? (d as ArcDatum).offset : 0)}
+            arcDashAnimateTime={(d) => {
+              const a = d as ArcDatum;
+              if (a.kind === "comet") return 3200;
+              if (a.role === "in" || a.lost) return 0;
+              return a.card.status === "in_transit" ? 5000 : 0;
+            }}
+            arcsTransitionDuration={600}
+            arcLabel={(d) => {
+              const a = d as ArcDatum;
+              const s = membersById.get(a.card.sender_id)?.display_name ?? "?";
+              const r = membersById.get(a.card.recipient_id)?.display_name ?? "?";
+              return tooltip(`${escapeHtml(s)} → ${escapeHtml(r)}${a.card.status === "in_transit" ? " · in transit" : a.lost ? " · lost in the post" : ""}`);
+            }}
+            onArcClick={(d) => onSelect({ kind: "card", id: (d as ArcDatum).card.id })}
+            // Pins: HTML markers keep a constant, tappable size at any zoom
+            htmlElementsData={points}
+            htmlLat="lat"
+            htmlLng="lng"
+            // On the land like the dots and city names (higher, they drift as the globe turns)
+            htmlAltitude={0.0055 * lift}
+            htmlElement={makePin}
+            htmlElementVisibilityModifier={(el, visible) => {
+              // Hide (and make unclickable) pins on the far side of the globe
+              el.style.opacity = visible ? (el.dataset.dim ? "0.4" : "1") : "0";
+              el.style.pointerEvents = visible ? "auto" : "none";
+            }}
+            htmlTransitionDuration={0}
+            // "Incoming" rings
+            ringsData={rings}
+            ringColor={(d: object) => {
+              const c = (d as { color: string }).color;
+              return (t: number) => withAlpha(c, 1 - t);
+            }}
+            ringMaxRadius={3.5}
+            ringPropagationSpeed={1.6}
+            ringRepeatPeriod={1400}
+          />
+        </div>
       )}
 
       {ready && (
