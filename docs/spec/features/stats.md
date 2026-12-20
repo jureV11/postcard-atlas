@@ -8,7 +8,8 @@ unknown arrival date or handed over in person count, but not in anything about t
 
 - Ranked by countries; the **same number of countries shares a rank**, and farther km is
   listed first within it (`rankMembers` in `lib/stats.ts`).
-- Group passport: totals, km as laps of the Earth and the trip to the Moon *and back*,
+- Group passport: totals (including the days all cards spent in the post, added up, with the
+  average per card), km as laps of the Earth and the trip to the Moon *and back*,
   longest and shortest journeys, pen pals, average km per card.
 - Postcards **by year** posted, not by month (monthly bars looked empty). With more than
   10 years, the latest 10 show and a slider goes back.
@@ -42,7 +43,9 @@ How off the beaten path a card's town is, out of 100. Settings in `lib/niche.con
   bars for ones not earned yet, secret ones hidden until earned, "New" for 7 days).
   Group ones, earned together, in `lib/groupAchievements.ts` (Group page).
 - Worked out from cards on every page load; newly earned ones are stored
-  (`member_achievements`) so they can land in the inbox once.
+  (`member_achievements`, and `group_achievements` for the group's, `0034`) so they can land
+  in the inbox once. What a group already had at the first check is remembered without a
+  message. One that's lost and earned again (say, when someone new joins) isn't announced twice.
 - Removing one: delete it from the list and its seal icon in `components/AchievementSeal.tsx`.
   Old inbox messages about it must still open the profile without errors.
 

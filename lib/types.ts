@@ -72,6 +72,8 @@ export type Postcard = {
   lost_on?: string | null;
   /** Handed over in person instead of posted (migration 0019): no time in the post. */
   hand_delivered?: boolean;
+  /** Posted from another country than the one it's from (migration 0035): can't be the fastest or slowest. */
+  posted_elsewhere?: boolean;
 };
 
 /** One of a member's addresses (up to 5 active; exactly one is current). */

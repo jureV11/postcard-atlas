@@ -7,7 +7,7 @@ data, check the rule here and the SQL that enforces it.
 ## Postcards
 
 A card is visible to a member of its group when **any** of these is true
-(`postcard_feed` view, latest definition in `0019_hand_delivered.sql`):
+(`postcard_feed` view, latest definition in `0035_posted_elsewhere.sql`):
 
 | Who | When they see it |
 |---|---|

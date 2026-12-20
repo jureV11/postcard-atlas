@@ -152,6 +152,15 @@ export async function setHandDelivered(id: string, value: boolean): Promise<Resu
   return {};
 }
 
+/** Sender only: the card is from one country but was posted in another (or not). */
+export async function setPostedElsewhere(id: string, value: boolean): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_posted_elsewhere", { p_id: id, p_value: value });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return {};
+}
+
 /** Sender only: it's still on its way after all. */
 export async function unmarkLost(id: string): Promise<Result> {
   const supabase = await createClient();

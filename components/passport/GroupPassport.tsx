@@ -41,7 +41,11 @@ export function GroupPassport({ passport: p, membersById }: { passport: Passport
             sub={`${Math.round((p.countries / WORLD_COUNTRIES) * 100)}% of the world`}
           />
           <Stat label="Towns" value={String(p.towns)} sub="sent from" />
-          <Stat label="Days in the post" value={p.avgDays === null ? "—" : p.avgDays.toFixed(1)} sub="on average" />
+          <Stat
+            label="Days in the post"
+            value={p.totalDays === null ? "—" : p.totalDays.toLocaleString("en")}
+            sub={p.avgDays === null ? "all cards together" : `≈ ${p.avgDays.toFixed(1)} days each`}
+          />
           <Stat label="Friends" value={String(p.members)} sub="in the group" />
         </dl>
       </section>

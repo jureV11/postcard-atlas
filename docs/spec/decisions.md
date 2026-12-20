@@ -5,6 +5,9 @@ request makes a choice someone might later wonder about. Issue numbers are GitHu
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-20 | A card posted from another country than it's from keeps its place, km and days, but can't be the fastest or slowest (`0035`) | You can't always post a card on the trip, but it's still from there, and it did travel the distance: first with the sender, then by post. Only the speed would be wrong |
+| 2026-12-19 | Group achievements go to everyone's inbox and phone (`0034`); ones earned before that are remembered silently | Nobody noticed when the group crossed one. Announcing all the old ones at once would be a flood of old news |
+| 2026-12-19 | "Days in the post" on the leaderboard is the total for all arrived cards, with the average underneath | The group wanted to see how long the cards have travelled together. Only arrived, public cards count, so it can't hint at one on its way |
 | 2026-12-18 | Arrived cards only wait for the sender's other cards from the same city (within 10 days), not the whole trip (`0033`) | One slow card from another city kept arrived cards off the map. The trade-off: the first card to arrive can give away a trip while cards from its other cities are still in the post. The 10 days stay, so a new card doesn't hide old ones from the same city |
 | 2026-12-15 | With a "With:" pair picked, the map hides the other cards and houses instead of fading them (#92); with one person picked they still fade | Faded routes and other people's houses made the story between two friends confusing. With one person, the rest still gives useful context |
 | 2026-12-15 | Territories don't get the "tiny country" circle on the flat map (#93) | The circle made a territory look like a country of its own |

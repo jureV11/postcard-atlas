@@ -1,8 +1,11 @@
 import type { PostgrestClient } from "@supabase/postgrest-js";
+import { after } from "next/server";
 import { achievementsFor } from "@/lib/achievements";
+import { groupAchievements } from "@/lib/groupAchievements";
 import { loadGroupData } from "@/lib/postcards";
+import { notifyGroupAchievements } from "@/lib/push";
 import { computeStats } from "@/lib/stats";
-import type { Member } from "@/lib/types";
+import type { Member, Postcard } from "@/lib/types";
 
 export type InboxMessage = {
   id: string;
@@ -15,8 +18,9 @@ export type InboxMessage = {
 };
 
 /**
- * Tell the database which achievements this member has right now; it adds an
- * inbox message for any that are new (migration 0020). Never throws: the inbox
+ * Tell the database which achievements this member has right now, and which the
+ * group has; it adds an inbox message for any that are new (migrations 0020 and
+ * 0034: a group one goes to everyone, whoever's visit noticed it). Never throws: the inbox
  * mustn't break a page, e.g. before the migration has run.
  */
 export async function recordAchievements(supabase: PostgrestClient, member: Member): Promise<void> {
@@ -25,10 +29,29 @@ export async function recordAchievements(supabase: PostgrestClient, member: Memb
     const stats = computeStats(members, postcards).get(member.id);
     if (!stats) return;
     const earned = achievementsFor(member, stats, postcards, membersById).filter((a) => a.earned);
-    await supabase.rpc("record_achievements", { p_ids: earned.map((a) => a.id), p_names: earned.map((a) => a.name) });
+    await Promise.all([
+      supabase.rpc("record_achievements", { p_ids: earned.map((a) => a.id), p_names: earned.map((a) => a.name) }),
+      recordGroupAchievements(supabase, member, postcards, members),
+    ]);
   } catch {
     // Inbox is a nice-to-have
   }
+}
+
+async function recordGroupAchievements(supabase: PostgrestClient, member: Member, postcards: Postcard[], members: Member[]) {
+  // No cards could also mean they failed to load. Recording that as the group's first
+  // look would announce everything it already has the next time.
+  if (postcards.length === 0) return;
+  const earned = groupAchievements(postcards, members).filter((a) => a.earned);
+  const { data } = await supabase.rpc("record_group_achievements", {
+    p_ids: earned.map((a) => a.id),
+    p_names: earned.map((a) => a.name),
+  });
+  const fresh = earned.filter((a) => ((data ?? []) as string[]).includes(a.id));
+  if (fresh.length === 0) return;
+  const current = members.filter((m) => m.user_id && !m.left_at).map((m) => m.id);
+  // After the response, so the page never waits on phones
+  after(() => notifyGroupAchievements(supabase, current, fresh));
 }
 
 /** Unread inbox messages, not counting binned ones (0 if the inbox isn't there yet). */
